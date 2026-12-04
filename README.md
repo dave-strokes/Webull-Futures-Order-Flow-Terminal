@@ -6,6 +6,9 @@ An order flow trading terminal for CME index futures, built as a single HTML pag
 
 > **Disclaimer:** this most likely still needs a lot of work. Nothing here is trading advice. See [LIMITATIONS.md](LIMITATIONS.md) for what it can't do.
 
+Data is pretty slow if you're scalping. There is about a .5-1.5 second delay between communication from Webull to the page, which is all Webull allows.
+You can fix this buy using a dedicated data platform with API keys, such as databento.com
+
 ## What's in it
 
 - **Liquidity heatmap.** Resting size at each price over time, built from Webull's 10-level order book, with big trades as bubbles, a volume profile, VWAP and key levels. Optional candles and a range cone.
