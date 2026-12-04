@@ -1,8 +1,4 @@
-# Limitations
-
-Most of these come from what Webull's connector can send. A few are design choices, and some are gaps that haven't been built yet.
-
-## Important: speed
+## IMPORTANT
 
 The data is pretty slow, unfortunately. I don't recommend using this tool for anything that depends on the next second or two, like scalping, timing entries off the DOM or tape, trading news or the open, or managing an open trade. It's fine for 5-minute structure, key levels, higher-timeframe trading and reviewing the session afterward.
 
@@ -11,7 +7,8 @@ The page runs roughly 0.5 to 1.5 seconds behind the market, because Webull only 
 ### Fixes
 
 1. **A streaming feed plus a page that accepts pushed data.**
-   - Use a dedicated feed: Databento, Rithmic, CQG or dxFeed. All are real-time CME data, and some give the full order book order by order instead of 10 levels. [Databento](https://databento.com) gives you $150 in credits the first time you make an account.
+   - Use a dedicated feed: Databento, Rithmic, CQG or dxFeed. All are real-time CME data, and some give the full order book order by order instead of 10 levels.
+      - [Databento](https://databento.com) gives you $150 in credits the first time you make an account.
    - A proxy on your computer receives the stream and pushes each update to the page over a WebSocket.
    - That brings the delay from about a second down to milliseconds, and you'd see every book change, not two snapshots a second.
    - Cost: a paid subscription plus CME exchange fees, a proxy someone has to write, and a change to the page so it can receive pushed data. Today it can only ask on a timer.
@@ -19,6 +16,13 @@ The page runs roughly 0.5 to 1.5 seconds behind the market, because Webull only 
 3. **Check whether Webull's own API can stream.** If Webull's developer API offers live quote or order book streaming (not confirmed yet), a proxy could use it with your existing account. You'd get the same 10 levels, but faster.
 4. **Use the right tool for the job.** Platforms like Bookmap, Sierra Chart or ATAS on a Rithmic or CQG feed are built for fast order flow. Keep this page for context and review, and use the Webull app's own DOM for entries and exits. That costs nothing and works today.
 5. **Faster polling on Webull: not worth it.** Webull already limits how often the page can ask (it backs off when Webull says slow down), so there's almost nothing to gain.
+
+
+
+
+# Limitations
+
+Most of these come from what Webull's connector can send. A few are design choices, and some are gaps that haven't been built yet.
 
 ## Market data
 
