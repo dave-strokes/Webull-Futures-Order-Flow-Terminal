@@ -11,9 +11,14 @@ global.fetch = async (url, opts) => {
   sent.push({ url, body: JSON.parse(opts.body) });
   return { status: reply.status, ok: reply.status < 300, json: async () => reply.body, text: async () => "bad key" };
 };
+// Unset placeholder: a clear error, nothing sent.
 eval(src);
-
 (async () => {
+  const unset = await window.claude.use("mcp");
+  await assert.rejects(unset.callTool("Webull", "get_futures_bars", {}), (e) => e.code === "tool_error" && /PROXY_URL/.test(e.message));
+  assert.strictEqual(sent.length, 0);
+
+  eval(src.replace("https://YOUR-PROXY-URL", "http://localhost:8787"));
   const p = await window.claude.use("mcp");
   assert.strictEqual(await window.claude.use("other"), null);
 

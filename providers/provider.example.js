@@ -19,13 +19,7 @@
 //   get_order_history       {account_id, start_date, end_date, page_size} -> [{orders: [{..., filled_price, filled_time, order_id}]}]
 // Account tools are optional: if your proxy doesn't have them, return HTTP 404 and the page hides account data.
 (() => {
-  // ==========================================================================================
-  // >>> SET THIS: the address of YOUR data proxy (the server that holds your API keys). <<<
-  // "http://localhost:8787" is only an example: a proxy on your own computer, port 8787
-  // (the same port as PROXY_PORT in .env.example). Nothing runs there until you start one.
-  // Proxy hosted somewhere else? Put its address here, for example "https://data.example.com".
-  // ==========================================================================================
-  const PROXY_URL = "http://localhost:8787";
+  const PROXY_URL = "https://YOUR-PROXY-URL"; // placeholder: your proxy's address, e.g. "http://localhost:8787"
 
   // Read only. Order placement tools are deliberately not forwarded.
   const TOOLS = new Set(["get_futures_bars", "get_futures_tick", "get_futures_depth", "get_futures_snapshot", "get_futures_instruments",
@@ -35,6 +29,7 @@
   const provider = {
     async callTool(_server, tool, input) {
       if (!TOOLS.has(tool)) throw fail("not_in_manifest", tool + " is not a read-only tool");
+      if (PROXY_URL.includes("YOUR-PROXY-URL")) throw fail("tool_error", "Set PROXY_URL in providers/provider.js to your proxy's address.");
       const res = await fetch(PROXY_URL + "/" + tool, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input || {}) });
       // Codes match the ones the page already handles: back off on 429, hide account data on 404, show the message otherwise.
       if (res.status === 429) throw fail("rate_limited", "rate limited");
