@@ -28,6 +28,25 @@ Opened as a plain web page, it only shows "Live data only works when this page i
 2. Allow the Webull tools when the page asks.
 3. Optional: install the artifact as a desktop app from Claude, so it can run all day and keep recording.
 
+## Bring your own data
+
+Outside Claude, plug in your own data subscription from Webull or any other brokerage or data vendor. You need your own API keys and a small proxy server that holds them.
+
+1. Copy `.env.example` to `.env` and fill in your keys. `.env` is gitignored.
+2. Run a proxy that answers `POST /<tool>` for the nine read-only tools listed in `providers/provider.example.js`, calls your broker's API with the keys from `.env`, and replies with the payload shapes documented there. The account tools are optional.
+3. Copy `providers/provider.example.js` to `providers/provider.js` and set `PROXY_URL`.
+4. Build and serve the page:
+
+```powershell
+cd providers
+Get-Content -Encoding utf8 provider-header.html, ..\order-flow.html | Set-Content -Encoding utf8 page.html
+python -m http.server 8765
+```
+
+Then open http://localhost:8765/page.html. Your proxy must allow requests from that origin (CORS).
+
+Keys stay on the proxy, never in the page: anything in a browser page can be read by whoever opens it. The provider only forwards read tools, so the page still can't place orders.
+
 ## Testing without Webull
 
 `test/mock.js` is a fake Webull connector with a deterministic random walk, a fake futures position and fake orders. To try the page offline:
@@ -47,3 +66,6 @@ Then open http://localhost:8765/test.html.
 | `order-flow.html` | The whole app: HTML, CSS and JavaScript in one file |
 | `test/mock.js` | Fake Webull connector for offline testing |
 | `test/mock-header.html` | One line that loads `mock.js` ahead of the page |
+| `providers/provider.example.js` | Bring-your-own-data provider template (forwards to your proxy) |
+| `providers/provider-header.html` | One line that loads `provider.js` ahead of the page |
+| `.env.example` | API key placeholders for Webull or another broker |

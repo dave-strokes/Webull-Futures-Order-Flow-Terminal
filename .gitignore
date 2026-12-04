@@ -3,3 +3,7 @@ order-flow.backup-*.html
 order-flow-claude.html
 # built test page
 test/test.html
+# your own keys and data provider
+.env
+providers/provider.js
+providers/page.html
