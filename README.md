@@ -1,4 +1,4 @@
-# ES Order Flow
+# Order Flow Terminal
 
 An order flow trading terminal for CME index futures, built as a single HTML page that runs inside [Claude](https://claude.ai) as an artifact. It reads market data and your account through Claude's Webull connector.
 

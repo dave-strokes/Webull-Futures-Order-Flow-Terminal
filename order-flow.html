@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>ES Order Flow</title>
+<title>Order Flow Terminal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -225,7 +225,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
 
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><b>ES Order Flow</b>
+    <div class="brand"><b>Order Flow Terminal</b>
       <div class="cpick" role="group" aria-label="Contracts">
         <select id="hdrMkt" aria-label="Market" title="Switch market (keeps the contract month)"><option value="ES|MES">S&amp;P 500</option><option value="NQ|MNQ">Nasdaq 100</option><option value="YM|MYM">Dow</option><option value="RTY|M2K">Russell 2000</option><option value="" hidden>Custom</option></select>
         <label title="The heatmap, footprint, ladder, tape and structure read this contract">Flow<input id="hdrFlow" class="sym" spellcheck="false" autocomplete="off" aria-label="Read order flow from"></label>
@@ -3366,8 +3366,6 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     $("hdrFlow").classList.remove("bad"); $("hdrTrade").classList.remove("bad");
     const key = (rootOf(S.flowSym) || "") + "|" + (rootOf(S.tradeSym) || "");
     $("hdrMkt").value = [...$("hdrMkt").options].some((o) => o.value === key) ? key : "";
-    document.title = (rootOf(S.flowSym) || S.flowSym) + " Order Flow";
-    document.querySelector(".brand b").textContent = (rootOf(S.flowSym) || S.flowSym) + " Order Flow";
   }
   $("hdrMkt").addEventListener("change", (e) => {
     const [fr, tr] = e.target.value.split("|"); if (!fr) return;
