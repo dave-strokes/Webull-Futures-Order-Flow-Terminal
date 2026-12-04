@@ -19,7 +19,13 @@
 //   get_order_history       {account_id, start_date, end_date, page_size} -> [{orders: [{..., filled_price, filled_time, order_id}]}]
 // Account tools are optional: if your proxy doesn't have them, return HTTP 404 and the page hides account data.
 (() => {
-  const PROXY_URL = "http://localhost:8787"; // placeholder: your data proxy
+  // ==========================================================================================
+  // >>> SET THIS: the address of YOUR data proxy (the server that holds your API keys). <<<
+  // "http://localhost:8787" is only an example: a proxy on your own computer, port 8787
+  // (the same port as PROXY_PORT in .env.example). Nothing runs there until you start one.
+  // Proxy hosted somewhere else? Put its address here, for example "https://data.example.com".
+  // ==========================================================================================
+  const PROXY_URL = "http://localhost:8787";
 
   // Read only. Order placement tools are deliberately not forwarded.
   const TOOLS = new Set(["get_futures_bars", "get_futures_tick", "get_futures_depth", "get_futures_snapshot", "get_futures_instruments",

@@ -36,7 +36,7 @@ Outside Claude, plug in your own data subscription from Webull or any other brok
 
 1. Copy `.env.example` to `.env` and fill in your keys. `.env` is gitignored.
 2. Run a proxy that answers `POST /<tool>` for the nine read-only tools listed in `providers/provider.example.js`, calls your broker's API with the keys from `.env`, and replies with the payload shapes documented there. The account tools are optional.
-3. Copy `providers/provider.example.js` to `providers/provider.js` and set `PROXY_URL`.
+3. Copy `providers/provider.example.js` to `providers/provider.js` and set `PROXY_URL` (marked **SET THIS**) to your proxy's address. The `http://localhost:8787` there is only an example.
 4. Build and serve the page:
 
 ```powershell
