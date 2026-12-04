@@ -507,7 +507,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     tg: Object.assign({ swings: true, bos: true, amd: true, wyck: false, vwap: true, pd: true, on: true, or: true, prof: true, dots: true, ae: true, imb: true, npoc: true, hlv: false, fpimb: true, fpabs: true, fpua: true, fppoc: true }, store.get("tg", {})),
   };
   // live: the right edge follows the newest data. ahead: empty space right of the live price, as a share of the window.
-  // fpOff / msOff: how many bars back from the newest the right edge sits (fractional, so panning is smooth).
+  // fpOff / msOff: how many bars back from the newest the right edge sits (fractional, so panning is smooth). Negative = empty space past the newest bar.
   // fpPx / msPx: null = price fits the view, otherwise { c: center price, r: price range shown }.
   const V = { live: true, ahead: S.pad, tEnd: 0, center: null, follow: true, fit: true, fpOff: 0, hover: null, fpHover: null, cdHover: null, msOff: 0, msHover: null, mesHover: null, syncT: null, fpPx: null, msPx: null };
   const G = { heat: null, fp: null, cd: null, ms: null, mes: null };
@@ -1969,7 +1969,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     if (!bars.length) { G.fp = null; emptyMsg(ctx, w, h, waitText()); return; }
     const axisW = 62, top = 6, bottom = 36, plotW = Math.max(60, w - axisW), avail = h - top - bottom;
     const colW = clamp(S.fpColW, 24, 240), N = bars.length;
-    V.fpOff = clamp(V.fpOff, 0, Math.max(0, N - 1));
+    V.fpOff = clamp(V.fpOff, -0.85 * (plotW / colW), Math.max(0, N - 1));
     // endF: the bar position at the right edge of the plot (fractional, so panning is smooth)
     const endF = N - V.fpOff, xOf = (j) => plotW - (endF - j) * colW;
     const j0 = Math.max(0, Math.floor(endF - plotW / colW) - 1), j1 = Math.min(N - 1, Math.ceil(endF));
@@ -2086,7 +2086,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     const every = Math.max(1, Math.ceil(16 / rowH)), bTop = bucket(pAt(top)), rows = Math.ceil(avail / rowH) + 1;
     for (let i = 0; i < rows; i++) { const bp = +(bTop - i * q).toFixed(4); if (Math.round(bp / q) % every) continue; const y = Y(bp) + rowH / 2; if (y < top || y > top + avail) continue; ctx.fillText(bp.toFixed(dec), ax, y); }
     if (lp != null) { const y = Y(bucket(lp)) + rowH / 2; if (y >= top && y <= top + avail) tag(ctx, ax - 2, y, lp.toFixed(dec), C.fg, C.bg, axisW - 4); }
-    $("fpLive").className = V.fpOff > 0.05 || V.fpPx ? "" : "live-on";
+    $("fpLive").className = Math.abs(V.fpOff) > 0.05 || V.fpPx ? "" : "live-on";
   }
   function drawFpOv() {
     const { ctx, w, h } = prep($("fpOv"));
@@ -2387,7 +2387,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     if (!all.length) { G.ms = null; emptyMsg(ctx, w, h, mcp ? "Loading 5-minute candles…" : waitText()); return; }
     const axisW = 64, plotW = Math.max(80, w - axisW), top = 22, plotH = h - top - 22;
     const n = all.length, padSlots = 4, nVis = clamp(S.msBars, 12, 1500);
-    V.msOff = clamp(V.msOff, 0, Math.max(0, n - 4));
+    V.msOff = clamp(V.msOff, -0.85 * nVis, Math.max(0, n - 4));
     // R: the bar position at the right edge (fractional), bars sit side by side with no gaps for nights or weekends
     const slotW = plotW / nVis, R = n - 1 + padSlots - V.msOff;
     const xOfI = (i) => plotW - (R - i) * slotW - slotW / 2, iOfX = (x) => R - (plotW - x - slotW / 2) / slotW;
@@ -2582,7 +2582,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) ctx.fillText(p.toFixed(dec), ax + 6, Y(p));
     const last = lastPrice();
     if (last != null && last >= lo && last <= hi) tag(ctx, ax, Y(last), last.toFixed(dec), C.fg, C.bg, axisW - 2);
-    $("msLive").className = V.msOff > 0.05 || V.msPx ? "" : "live-on";
+    $("msLive").className = Math.abs(V.msOff) > 0.05 || V.msPx ? "" : "live-on";
   }
   const EV_TEXT = {
     BOS: (e) => "Break of structure " + (e.dir > 0 ? "up" : "down") + ": the candle closed " + fP(e.c) + (e.dir > 0 ? ", above the " : ", below the ") + e.ref + " at " + fP(e.p) + " (" + tHM(e.from) + ")",
@@ -3298,12 +3298,12 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     }, { passive: false });
   }
   barChart("fpOv", "fp", {
-    getOff: () => V.fpOff, setOff: (v) => { V.fpOff = Math.max(0, v); }, getPx: () => V.fpPx, setPx: (v) => { V.fpPx = v; },
+    getOff: () => V.fpOff, setOff: (v) => { V.fpOff = v; }, getPx: () => V.fpPx, setPx: (v) => { V.fpPx = v; },
     curPx: (g) => ({ c: g.c + g.r / 2, r: g.r }), slot: (g) => g.colW, plotH: (g) => g.avail, setHover: (p) => { V.fpHover = p; },
     // f > 1 widens the columns; the bar under the mouse stays put (live, the newest bar stays on the right edge)
     zoom: (g, f, x) => {
       const nw = clamp(S.fpColW * f, 24, 240); if (nw === S.fpColW) return;
-      if (V.fpOff > 0.05) { const jm = g.endF - (g.plotW - x) / g.colW; V.fpOff = Math.max(0, g.bars.length - (jm + (g.plotW - x) / nw)); }
+      if (Math.abs(V.fpOff) > 0.05) { const jm = g.endF - (g.plotW - x) / g.colW; V.fpOff = g.bars.length - (jm + (g.plotW - x) / nw); }
       S.fpColW = nw; store.set("fpColW", Math.round(nw));
     },
   });
@@ -3313,12 +3313,12 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
 
   const syncMsWin = () => { const m = [2, 4, 8, 24].find((hh) => Math.abs(hh * 12 - S.msBars) < 0.5); $("msWin").value = m ? String(m) : "0"; };
   barChart("msOv", "ms", {
-    getOff: () => V.msOff, setOff: (v) => { V.msOff = Math.max(0, v); }, getPx: () => V.msPx, setPx: (v) => { V.msPx = v; },
+    getOff: () => V.msOff, setOff: (v) => { V.msOff = v; }, getPx: () => V.msPx, setPx: (v) => { V.msPx = v; },
     curPx: (g) => ({ c: (g.hi + g.lo) / 2, r: g.hi - g.lo }), slot: (g) => g.slotW, plotH: (g) => g.plotH, setHover: (p) => { V.msHover = p; },
     // f > 1 shows fewer, wider candles; the candle under the mouse stays put (live, the newest stays on the right)
     zoom: (g, f, x) => {
       const nb = clamp(S.msBars / f, 12, 1500); if (nb === S.msBars) return;
-      if (V.msOff > 0.05) { const im = g.iOfX(x), sw = g.plotW / nb, R2 = im + (g.plotW - x - sw / 2) / sw; V.msOff = Math.max(0, g.all.length - 1 + 4 - R2); }
+      if (Math.abs(V.msOff) > 0.05) { const im = g.iOfX(x), sw = g.plotW / nb, R2 = im + (g.plotW - x - sw / 2) / sw; V.msOff = g.all.length - 1 + 4 - R2; }
       S.msBars = nb; store.set("msBars", nb); syncMsWin();
     },
   });
