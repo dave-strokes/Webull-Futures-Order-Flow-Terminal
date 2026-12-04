@@ -1,3 +1,7 @@
+## Questions and problems
+
+If you've found any problems or have any questions, I ask you to please put them [here](https://github.com/dave-strokes/Webull-Futures-Order-Flow-Terminal/issues).
+
 # Order Flow Terminal
 
 An order flow trading terminal for CME index futures, built as a single HTML page that runs inside [Claude](https://claude.ai) as an artifact. It reads market data and your account through Claude's Webull connector.
