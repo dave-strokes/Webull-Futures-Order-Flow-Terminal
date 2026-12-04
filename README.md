@@ -1,6 +1,6 @@
 ## Questions and problems
 
-If you've found any problems or have any questions, I ask you to please put them [here](https://github.com/dave-strokes/Webull-Futures-Order-Flow-Terminal/issues).
+If you've found any problems or have any questions, I ask you to [please put them here](https://github.com/dave-strokes/Webull-Futures-Order-Flow-Terminal/issues).
 
 # Order Flow Terminal
 
