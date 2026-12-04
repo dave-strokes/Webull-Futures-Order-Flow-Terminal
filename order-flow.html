@@ -434,7 +434,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     <li><b>Range cone:</b> how far price has typically moved over the next few minutes, based on the last 30 one-minute bars. About two times in three, price ends inside it. It shows how big a move would be normal, not which way it will go.</li>
     <li><b>Flow bias</b> combines who is hitting the bid or lifting the ask (last 30 seconds and 2 minutes) with which side of the book is heavier and growing. Above +25 it calls "up", below −25 "down", and 60 seconds later it checks itself against the midpoint between the best bid and ask: a hit is a move of at least 2 ticks the called way, a miss 2 ticks the other way, and anything smaller counts as flat. Using the midpoint and 2 ticks keeps trades bouncing between bid and ask from counting as moves. It makes one call at a time, so the same move is never scored twice. Its hit rate, kept in this browser, is shown underneath. Treat it as a reading of the order flow, not a forecast: short-term direction is close to a coin flip, so judge it only by its own record over many calls.</li>
     <li><b>Market structure (5 min):</b> its own chart under the heatmap. A swing high is a 5-minute candle whose high beats the candles on each side (how many is "Swing strength" in Settings, 2 by default). It's labeled HH or LH against the previous swing high, and HL or LL for lows (EQH/EQL when equal). A swing is drawn on its own candle, but it only counts once the candles to its right have closed; until then it shows faded as "H?" or "L?". <b>BOS</b> (break of structure) is a completed 5-minute candle closing beyond the last confirmed swing in the trend's direction. <b>CHoCH</b> (change of character, dashed) is the first such close against the trend. An × is a liquidity sweep: a wick through a confirmed swing that closed back. Every rule walks forward through closed candles using only what was known at each close, so nothing repaints after the fact. Hover a candle for the details.</li>
-    <li><b>AMD and Wyckoff:</b> <b>A</b> (accumulation) is a shaded range: 6 five-minute candles inside 1.8× the average 5-minute range. <b>M</b> (manipulation) is a push past the range's high or low that comes back inside: a wick, or up to 3 candles closing outside. It's boxed in the color of the way it moved. <b>D</b> (distribution, the expansion) starts when a later candle closes past the middle of the range the other way. It's drawn as a box with an arrow from the top (or bottom) of the fake move to the end of the leg, and the leg ends once price gives back half of it. Holding outside for 4 candles is a real breakout, not M. In Wyckoff terms M is a <b>Spring</b> under the low or an <b>Upthrust</b> (UT) over the high, and D is <b>SOS</b> going up or <b>SOW</b> going down. The line along the top of the chart says which phase price is in now. These are mechanical labels for patterns people trade, not proof of what big traders intend.</li>
+    <li><b>AMD and Wyckoff:</b> <b>A</b> (accumulation) is a shaded range labeled A: 6 five-minute candles inside 1.8× the average 5-minute range. <b>M</b> (manipulation) is a push past the range's high or low that comes back inside: a wick, or up to 3 candles closing outside. It's boxed in the color of the way it moved. <b>D</b> (distribution, the expansion) starts when a later candle closes past the middle of the range the other way. It's drawn as a box with an arrow from the top (or bottom) of the fake move to the end of the leg, and the leg ends once price gives back half of it. Holding outside for 4 candles is a real breakout, not M. In Wyckoff terms M is a <b>Spring</b> under the low or an <b>Upthrust</b> (UT) over the high, and D is <b>SOS</b> going up or <b>SOW</b> going down. The line along the top of the chart says which phase price is in now. These are mechanical labels for patterns people trade, not proof of what big traders intend.</li>
     <li><b>Level buttons</b> (VWAP, PD H/L/C, ONH/ONL, OR, POC/VA) show or hide those lines on the structure chart. Lines off the top or bottom of the chart are pinned to the edge with an arrow. The heatmap's <b>Levels</b> button puts them on the heatmap too (off by default). The other heatmap buttons hide or show the big-trade dots, absorption/exhaustion flags, imbalance zones and naked POCs; the footprint has its own. Session times and the opening range length are in Settings.</li>
     <li><b>MES and your fills:</b> lined up in time with the heatmap (pan or zoom either one). Triangles are fills at their real MES price and time: solid for your live Futures account, hollow with a P for paper fills you type in. The solid line is your average entry, dashed lines are working limit and stop orders. Hovering shows the same moment as a dashed line on the heatmap, and clicking a fill moves the heatmap there. The position panel shows contracts, average entry and unrealized P&amp;L at the MES price ($5 a point), and when the account last synced. It says "stale" after 20 seconds without a sync. Webull's connector has no live event feed, so the page asks every 5 seconds for positions and working orders and every 15 seconds for today's orders. Orders placed by hand in Webull Desktop or the mobile app show up in order history (checked on 2026-12-03 with the Margin account). Webull returns one average fill price and the last fill time per order, not each fill, so those markers are labeled order summaries. Paper accounts aren't visible to the connector, so paper fills are entered by hand and kept in this browser. The account is only read: this page has no tool that can place, change or cancel orders.</li>
     <li><b>Trade setup:</b> reads the 5-minute structure, the levels and the live flow in plain English. <b>Long/Short Setup Forming</b>: the trend points that way and price pulled back to a level (last swing, VWAP, prior day, overnight, opening range, range edge), or a sweep or Spring just happened there. <b>Confirmed</b>: a 5-minute candle tested the level and closed away from it, absorption fired there, or structure broke that way after the sweep. A setup against the 5-minute trend with order flow disagreeing stays at Forming. <b>Failing</b>: price is already through the invalidation, before the 5-minute candle has closed. <b>Review Exit</b>, when you have a position: structure broke against you, a candle closed back through VWAP, absorption or strong flow went against you, or price is at the next level. Every suggestion names the level, what triggered it and what would make it wrong (a 5-minute close past the level). ES prices are converted to MES with the current MES−ES difference.</li>
@@ -509,7 +509,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
   // live: the right edge follows the newest data. ahead: empty space right of the live price, as a share of the window.
   // fpOff / msOff: how many bars back from the newest the right edge sits (fractional, so panning is smooth).
   // fpPx / msPx: null = price fits the view, otherwise { c: center price, r: price range shown }.
-  const V = { live: true, ahead: S.pad, tEnd: 0, center: null, follow: true, fpOff: 0, hover: null, fpHover: null, cdHover: null, msOff: 0, msHover: null, mesHover: null, syncT: null, fpPx: null, msPx: null };
+  const V = { live: true, ahead: S.pad, tEnd: 0, center: null, follow: true, fit: true, fpOff: 0, hover: null, fpHover: null, cdHover: null, msOff: 0, msHover: null, mesHover: null, syncT: null, fpPx: null, msPx: null };
   const G = { heat: null, fp: null, cd: null, ms: null, mes: null };
   const GEN = { data: 1, bars: 1, book: 1, tape: 1, levels: 1 };
   const CACHE = { barsGen: -1, bars: [], zones: [], npocs: [], heatQ: null, heatQAt: 0, tapeSig: "", ladderSig: "", levelsSig: "" };
@@ -1649,9 +1649,17 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     const plotL = 0, plotT = 4, plotW = Math.max(80, w - axisW - profW - 4), plotH = h - 26;
     const win = S.win * 60000, le = liveEnd();
     const tEnd = viewEnd(), tStart = tEnd - win;
+    const tf = S.ctf || candleTf(win, plotW);
     if (V.follow && (V.center == null || Math.abs(last - V.center) > S.half * 0.6)) V.center = Math.round(last / S.tick) * S.tick;
     if (V.center == null) V.center = last;
-    const hi = V.center + S.half, lo = V.center - S.half;
+    let hi = V.center + S.half, lo = V.center - S.half;
+    // With candles on, the price scale fits the candles in view (like a broker chart) until you zoom or drag price yourself.
+    if (S.candles && V.fit) {
+      let h = last, l = last;
+      for (const c of candlesFor(tStart, Math.min(tEnd, le), tf)) { h = Math.max(h, c.h); l = Math.min(l, c.l); }
+      const pad = Math.max((h - l) * 0.08, 2 * S.tick), half = Math.max((h - l) / 2 + pad, 2);
+      V.center = (h + l) / 2; hi = V.center + half; lo = V.center - half;
+    }
     const Y = (p) => plotT + ((hi - p) / (hi - lo)) * plotH;
     const X = (t) => plotL + ((t - tStart) / win) * plotW;
     const rowH = Math.max(1, (S.tick / (hi - lo)) * plotH);
@@ -1662,7 +1670,6 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
 
     // Candle size: always the one picked (Auto follows the zoom). In candle mode, things that belong to a moment in time
     // (big-trade dots, imbalance zones, naked POCs) sit on the candle they happened in, so they move with the candles.
-    const tf = S.ctf || candleTf(win, plotW);
     const slot = (t) => Math.floor(t / tf) * tf;
     const onCandle = S.candles && tf >= 60000; // 1-minute things only snap to candles of a minute or more
     const printX = (t) => (S.candles ? X(slot(t) + tf / 2) : X(t));
@@ -1679,26 +1686,11 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       ctx.fillStyle = ramp(heatX(sz, q));
       ctx.fillRect(x0, Y(p) - rowH / 2, Math.max(1, x1 - x0 + 0.6), lineH);
     };
-    // With candles on, the heatmap is drawn in candle-wide columns: each cell is the time-weighted average size resting
-    // at that price during that candle, so the liquidity lines up with the candles at any candle size.
-    const agg = S.candles ? new Map() : null;
-    const add = (t0, t1, p, sz, mem) => {
-      if (!agg) return paint(t0, t1, p, sz, mem ? 0.45 : 1);
-      if (p > hi + S.tick || p < lo - S.tick) return;
-      t0 = Math.max(t0, slot(tStart)); t1 = Math.min(t1, tEnd);
-      for (let s = slot(t0); s < t1; s += tf) {
-        const dt = Math.min(t1, s + tf) - Math.max(t0, s); if (dt <= 0) continue;
-        const key = s + "|" + p; let c = agg.get(key);
-        if (!c) agg.set(key, (c = { s, p, w: 0, m: 0 }));
-        c.w += sz * dt; if (mem) c.m += dt;
-      }
-    };
-    for (let i = oldLower(tStart); i < D.old.length; i++) { const s = D.old[i]; if (s.t0 <= tEnd) add(s.t0, s.t1, s.p, s.sz, s.mem); }
-    for (let i = segLower(tStart); i < D.segs.length; i++) { const s = D.segs[i]; if (s.t0 <= tEnd) add(s.t0, s.t1, s.p, s.sz, s.mem); }
-    for (const [k, o] of D.open) add(o.t0, le, unpk(k), o.sz, o.mem);
-    if (agg) for (const c of agg.values()) { const span = clamp(le - c.s, 1, tf); paint(c.s, c.s + tf, c.p, c.w / span, c.m > span / 2 ? 0.45 : 1); }
+    for (let i = oldLower(tStart); i < D.old.length; i++) { const s = D.old[i]; if (s.t0 <= tEnd) paint(s.t0, s.t1, s.p, s.sz, s.mem ? 0.45 : 1); }
+    for (let i = segLower(tStart); i < D.segs.length; i++) { const s = D.segs[i]; if (s.t0 <= tEnd) paint(s.t0, s.t1, s.p, s.sz, s.mem ? 0.45 : 1); }
     for (const [k, o] of D.open) {
       const p = unpk(k);
+      paint(o.t0, le, p, o.sz, o.mem ? 0.45 : 1);
       // the current book, carried faintly into the empty space ahead (only prices Webull is sending right now)
       if (V.live && tEnd > le && !o.mem) paint(le, tEnd, p, o.sz, 0.18);
     }
@@ -2447,9 +2439,9 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
         const x0 = X(bx.t0) - slotW / 2, x1 = X(endT) - slotW / 2;
         ctx.fillStyle = hexA(C.mes, bx.end ? 0.06 : 0.11); ctx.fillRect(x0, Y(bx.hi), x1 - x0, Y(bx.lo) - Y(bx.hi));
         ctx.strokeStyle = hexA(C.mes, 0.55); ctx.setLineDash([3, 3]); ctx.strokeRect(Math.round(x0) + 0.5, Math.round(Y(bx.hi)) + 0.5, Math.round(x1 - x0), Math.round(Y(bx.lo) - Y(bx.hi))); ctx.setLineDash([]);
-        ctx.font = "600 10px " + MONO; ctx.fillStyle = hexA(C.mes, 0.95); ctx.textBaseline = "bottom";
+        ctx.font = "700 11px " + MONO; ctx.fillStyle = hexA(C.mes, 0.95); ctx.textBaseline = "bottom";
         const words = [];
-        if (S.tg.amd) words.push("A · Accumulation");
+        if (S.tg.amd) words.push("A");
         if (S.tg.wyck) words.push(bx.before < 0 ? "W: accum. range" : bx.before > 0 ? "W: distrib. range" : "W: range");
         ctx.fillText(words.join(" · "), Math.max(2, x0 + 2), Y(bx.hi) - 2);
         // M: the fake push past the range (colored by the way it moved), D: the move the other way after it
@@ -3192,9 +3184,11 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
   function scheduleOv() { if (!oq) oq = requestAnimationFrame(() => { oq = 0; for (const [f, id] of OV_STEPS) { if (!shown(id)) continue; try { f(); } catch (e) { console.error(e); } } }); }
 
   // ---------- interaction ----------
-  function goLive() { V.live = true; V.ahead = S.pad; V.follow = true; V.center = null; V.fpOff = 0; V.msOff = 0; V.fpPx = null; V.msPx = null; scheduleRender(); }
-  function resetPriceZoom() { S.half = 6; store.set("half", S.half); V.follow = true; V.center = null; scheduleRender(); }
+  function goLive() { V.live = true; V.ahead = S.pad; V.follow = true; V.fit = true; V.center = null; V.fpOff = 0; V.msOff = 0; V.fpPx = null; V.msPx = null; scheduleRender(); }
+  function resetPriceZoom() { S.half = 6; store.set("half", S.half); V.follow = true; V.fit = true; V.center = null; scheduleRender(); }
   function zoomPrice(f, around) {
+    if (V.fit && G.heat) { S.half = (G.heat.hi - G.heat.lo) / 2; V.follow = false; } // start zooming from the fitted view
+    V.fit = false;
     const c = V.center ?? lastPrice(); if (c == null) return;
     const p = around ?? c;
     S.half = clamp(S.half * f, 1, 80); store.set("half", S.half);
@@ -3216,6 +3210,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
   heatOv.addEventListener("pointerdown", (e) => {
     if (!G.heat) return;
     const p = rel(e, heatOv);
+    if (V.fit && G.heat && onScale(p)) { S.half = (G.heat.hi - G.heat.lo) / 2; V.follow = false; }
     drag = { ...p, scale: onScale(p), tEnd: viewEnd(), center: V.center, half: S.half, moved: false };
     heatOv.setPointerCapture(e.pointerId);
   });
@@ -3229,10 +3224,10 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
         const g = G.heat;
         if (drag.scale) {
           // Drag the price scale down to zoom out, up to zoom in, as on a broker chart.
-          S.half = clamp(drag.half * Math.exp(dy * 0.008), 0.5, 80); store.set("half", S.half);
+          S.half = clamp(drag.half * Math.exp(dy * 0.008), 0.5, 80); store.set("half", S.half); V.fit = false;
         } else {
           setViewEnd(drag.tEnd - (dx / g.plotW) * S.win * 60000);
-          if (Math.abs(dy) > 2) { V.center = drag.center + (dy / g.plotH) * (g.hi - g.lo); V.follow = false; }
+          if (Math.abs(dy) > 2) { V.center = drag.center + (dy / g.plotH) * (g.hi - g.lo); V.follow = false; V.fit = false; }
         }
         scheduleRender(); return;
       }
@@ -3414,12 +3409,12 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     setWin((S.ctf / 60000) * (plotW / S.candlePx));
   }
   $("mLine").addEventListener("click", () => setCandles(false));
-  $("mCandle").addEventListener("click", () => { const was = S.candles; setCandles(true); if (!was) fitCandles(); });
+  $("mCandle").addEventListener("click", () => { const was = S.candles; setCandles(true); V.fit = true; if (!was) fitCandles(); });
   $("ctf").value = String(S.ctf);
   $("ctf").addEventListener("change", (e) => {
     S.ctf = +e.target.value; store.set("ctf", S.ctf);
     if (!S.candles) setCandles(true);
-    fitCandles(); scheduleRender();
+    V.fit = true; fitCandles(); scheduleRender();
   });
   const setCone = (on) => { S.cone = on; store.set("cone", on); $("mCone").setAttribute("aria-pressed", String(on)); scheduleRender(); };
   $("mCone").addEventListener("click", () => setCone(!S.cone));
