@@ -30,11 +30,12 @@ const rows = `13:00 7376.25 7377 7371.75 7373|13:05 7372.75 7374.5 7370.25 7371|
 });
 
 const D = { m5: rows, m5At: rows[rows.length - 1].t + 600000 };
-const S = { swN: 2, tick: 0.25 }, GEN = { bars: 0 }, CACHE = {};
+const S = { swN: 2, tick: 0.25, msTf: 300000 }, GEN = { bars: 0 }, CACHE = {};
+const MS_TF = { 300000: ["M5", "5m", "5-min"], 900000: ["M15", "15m", "15-min"] };
 const candleAt = () => null, fP = (p) => p.toFixed(2);
 const tHM = (t) => new Date(t - 5 * 3600000).toISOString().slice(11, 16); // ET, December
 Date.now = () => D.m5At;
-const structure = new Function("D", "S", "GEN", "CACHE", "candleAt", "fP", "tHM", code + "\nreturn structure;")(D, S, GEN, CACHE, candleAt, fP, tHM);
+const { structure, candlesOf } = new Function("D", "S", "GEN", "CACHE", "candleAt", "fP", "tHM", "MS_TF", code + "\nreturn { structure, candlesOf };")(D, S, GEN, CACHE, candleAt, fP, tHM, MS_TF);
 
 const st = structure();
 for (const b of st.boxes) {
@@ -52,4 +53,17 @@ assert.strictEqual(ex.manip.dir, -1, "M is a fake move up (bearish)");
 assert.ok(ex.dz && ex.dz.dir === -1, "followed by D down");
 assert.ok(ex.dz.x <= 7307.5, "the D leg reaches at least the 12:40 ET low");
 assert.ok(st.events.some((e) => e.kind === "MANIP") && st.events.some((e) => e.kind === "DIST"), "M and D events exist");
+// Other candle sizes: 15-minute bars (built here from the same 5-minute rows) go through the same engine.
+const m15 = [];
+for (const r of rows) { const t = Math.floor(r.t / 900000) * 900000, x = m15[m15.length - 1]; if (x && x.t === t) { x.h = Math.max(x.h, r.h); x.l = Math.min(x.l, r.l); x.c = r.c; } else m15.push({ ...r, t }); }
+Object.assign(D, { msb: m15, msbAt: D.m5At, msbTf: 900000 });
+const c15 = candlesOf(900000);
+assert.strictEqual(c15.length, m15.length, "every 15-minute bar is a candle");
+// "now" is 18:55, so the 18:45 bar (closes 19:00) is still forming
+assert.ok(c15.slice(0, -1).every((c) => c.done) && !c15[c15.length - 1].done, "closed bars done, the 18:45 bar forming");
+const st15 = structure(900000);
+assert.strictEqual(st15.done.length, m15.length - 1);
+assert.ok(st15.swings.length > 0, "15-minute swings found");
+assert.strictEqual(structure().done.length, rows.length, "the 5-minute structure is cached separately");
+console.log("15m:", st15.swings.map((s) => s.lbl + "@" + tHM(s.t)).join(" "), "|", st15.phase.name, "-", st15.phase.text);
 console.log("amd ok");

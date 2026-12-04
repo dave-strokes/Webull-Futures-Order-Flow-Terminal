@@ -32,7 +32,7 @@
   const fillP = q(M1.find((b) => b.t >= fillT).c + mesOff);
   const tools = {
     get_futures_bars: (i) => {
-      const sym = i.symbols, tf = i.timespan === "M5" ? 300000 : 60000;
+      const sym = i.symbols, tf = (+String(i.timespan).slice(1) || 1) * 60000; // M1, M5, M15, M60, M240
       let rows = agg(tf, Math.min(+i.count || 100, 1200));
       if (/^MES/.test(sym)) rows = rows.map((r) => ({ ...r, open: r.open + mesOff, high: r.high + mesOff, low: r.low + mesOff, close: r.close + mesOff }));
       return [{ symbol: sym, result: rows }];
