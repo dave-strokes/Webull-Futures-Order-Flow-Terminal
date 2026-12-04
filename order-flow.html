@@ -1673,18 +1673,34 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     const slot = (t) => Math.floor(t / tf) * tf;
     const onCandle = S.candles && tf >= 60000; // 1-minute things only snap to candles of a minute or more
     const printX = (t) => (S.candles ? X(slot(t) + tf / 2) : X(t));
-    G.heat.printX = printX;
+    G.heat.printX = printX; G.heat.tf = S.candles ? tf : null;
+    // Candle mode: each candle gets a column as wide as its time span (a small gap between columns), and that candle's
+    // stretch of the book is drawn inside its own column, so the liquidity sits right behind the candle it belongs to.
+    const gapOf = (span) => { const w = (span / win) * plotW; return w >= 8 ? Math.max(1, Math.round(w * 0.06)) : 0; };
+    const colGap = S.candles ? gapOf(tf) : 0;
+    const col = (s, span = tf, g = colGap) => { const a = X(s) + g; return [a, X(s + span) - g - a]; }; // [left x, width]
+    const Xc = (t) => { const s = slot(t), [a, cw] = col(s); return a + ((t - s) / tf) * cw; };
+    if (S.candles) G.heat.tOfX = (x) => {
+      const s = slot(tStart + ((x - plotL) / plotW) * win), [a, cw] = col(s);
+      return s + clamp((x - a) / Math.max(1, cw), 0, 0.999) * tf;
+    };
 
     // liquidity
     const q = heatScale();
     const lineH = rowH >= 5 ? rowH - 1 : rowH + 0.5; // a hairline gap between prices, like Bookmap
-    const paint = (t0, t1, p, sz, alpha) => {
+    const paint = (t0, t1, p, sz, alpha, ahead) => {
       if (p > hi + S.tick || p < lo - S.tick) return;
-      const x0 = Math.max(plotL, X(t0)), x1 = Math.min(plotL + plotW, X(t1));
-      if (x1 < x0) return;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = ramp(heatX(sz, q));
-      ctx.fillRect(x0, Y(p) - rowH / 2, Math.max(1, x1 - x0 + 0.6), lineH);
+      const y = Y(p) - rowH / 2;
+      const rect = (x0, x1) => { x0 = Math.max(plotL, x0); x1 = Math.min(plotL + plotW, x1); if (x1 >= x0) ctx.fillRect(x0, y, Math.max(1, x1 - x0 + 0.6), lineH); };
+      if (!S.candles || ahead) return rect(S.candles ? Xc(t0) : X(t0), X(t1));
+      // split at candle boundaries and squeeze each piece into its candle's column
+      t0 = Math.max(t0, slot(tStart)); t1 = Math.min(t1, tEnd);
+      for (let s = slot(t0); s < t1; s += tf) {
+        const [a, cw] = col(s), u0 = Math.max(t0, s), u1 = Math.min(t1, s + tf);
+        rect(a + ((u0 - s) / tf) * cw, a + ((u1 - s) / tf) * cw);
+      }
     };
     for (let i = oldLower(tStart); i < D.old.length; i++) { const s = D.old[i]; if (s.t0 <= tEnd) paint(s.t0, s.t1, s.p, s.sz, s.mem ? 0.45 : 1); }
     for (let i = segLower(tStart); i < D.segs.length; i++) { const s = D.segs[i]; if (s.t0 <= tEnd) paint(s.t0, s.t1, s.p, s.sz, s.mem ? 0.45 : 1); }
@@ -1692,7 +1708,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       const p = unpk(k);
       paint(o.t0, le, p, o.sz, o.mem ? 0.45 : 1);
       // the current book, carried faintly into the empty space ahead (only prices Webull is sending right now)
-      if (V.live && tEnd > le && !o.mem) paint(le, tEnd, p, o.sz, 0.18);
+      if (V.live && tEnd > le && !o.mem) paint(le, tEnd, p, o.sz, 0.18, true);
     }
     ctx.globalAlpha = 1;
 
@@ -1714,15 +1730,18 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
 
     // candles (candle mode), or a gray close line for the minutes before the page saw any trades (line mode)
     if (S.candles) {
+      // hollow candles as wide as their column, so the book inside shows through
       for (const c of candlesFor(tStart, tEnd, tf)) {
-        const span = c.tf || tf, xm = X(c.t + span / 2), up = c.c >= c.o, col = up ? C.up : C.dn;
-        const bw = clamp((span / win) * plotW * 0.8, 1, 64), xr = Math.round(xm) + 0.5;
-        ctx.strokeStyle = col; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(xr, Y(c.h)); ctx.lineTo(xr, Y(c.l)); ctx.stroke();
-        const y0 = Math.round(Math.min(Y(c.o), Y(c.c))), bh = Math.max(1, Math.round(Math.abs(Y(c.o) - Y(c.c))));
-        ctx.fillStyle = col; ctx.fillRect(Math.round(xm - bw / 2), y0, Math.round(bw), bh);
-        if (bw >= 4) { ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.strokeRect(Math.round(xm - bw / 2) + 0.5, y0 + 0.5, Math.round(bw) - 1, Math.max(0, bh - 1)); }
+        const span = c.tf || tf, [bx, bw] = col(c.t, span, gapOf(span)), up = c.c >= c.o, cc = up ? C.up : C.dn;
+        const xr = Math.round(bx + bw / 2) + 0.5, yT = Math.round(Math.min(Y(c.o), Y(c.c))) + 0.5, yB = Math.round(Math.max(Y(c.o), Y(c.c))) + 0.5;
+        ctx.strokeStyle = cc; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(xr, Y(c.h)); ctx.lineTo(xr, yT); ctx.moveTo(xr, yB); ctx.lineTo(xr, Y(c.l)); ctx.stroke();
+        if (bw < 5) { ctx.fillStyle = cc; ctx.fillRect(bx, yT - 0.5, Math.max(1, bw), Math.max(1, yB - yT)); continue; }
+        ctx.fillStyle = hexA(cc, 0.1); ctx.fillRect(bx, yT, bw, Math.max(1, yB - yT));
+        ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 3; ctx.strokeRect(Math.round(bx) + 0.5, yT, Math.round(bw) - 1, Math.max(1, yB - yT)); // dark edge so it reads on bright walls
+        ctx.strokeStyle = cc; ctx.lineWidth = 1.5; ctx.strokeRect(Math.round(bx) + 0.5, yT, Math.round(bw) - 1, Math.max(1, yB - yT));
       }
+      ctx.lineWidth = 1;
     } else {
       const firstTick = D.line.length ? D.line[0].t : Infinity;
       ctx.strokeStyle = hexA(C.muted, 0.8); ctx.lineWidth = 1.25; ctx.beginPath();
@@ -1904,7 +1923,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       tag(ctx, Math.min(x + 3, g.plotL + g.plotW - 70), g.plotT + 10, tHMS(V.syncT), C.mes, C.bg);
     }
     if (!g || !hv || hv.x > g.plotL + g.plotW || hv.y > g.plotT + g.plotH) return;
-    const t = g.tStart + ((hv.x - g.plotL) / g.plotW) * (g.tEnd - g.tStart);
+    const t = g.tOfX ? g.tOfX(hv.x) : g.tStart + ((hv.x - g.plotL) / g.plotW) * (g.tEnd - g.tStart);
     const pRaw = g.hi - ((hv.y - g.plotT) / g.plotH) * (g.hi - g.lo);
     const p = Math.round(pRaw / S.tick) * S.tick, dec = pxDec();
     ctx.strokeStyle = hexA(C.fg, 0.45); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
@@ -1913,6 +1932,10 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     tag(ctx, g.plotL + g.plotW + 2, g.Y(p), p.toFixed(dec), C.raised, C.fg, g.axisW - 2);
     // tooltip
     const lines = [tHMS(t) + "  " + p.toFixed(dec)];
+    if (g.tOfX && g.tf) {
+      const c0 = Math.floor(t / g.tf) * g.tf, c = candlesFor(c0, c0 + g.tf - 1, g.tf).find((x) => x.t === c0);
+      if (c) { const tm = g.tf < 60000 ? tHMS : tHM; lines.push("Candle " + tm(c0) + "–" + tm(c0 + g.tf) + "  O " + c.o.toFixed(dec) + " H " + c.h.toFixed(dec) + " L " + c.l.toFixed(dec) + " C " + c.c.toFixed(dec)); }
+    }
     const s = snapAt(t);
     if (s) {
       const b = s.bids.find((x) => Math.abs(x[0] - p) < 1e-6), a = s.asks.find((x) => Math.abs(x[0] - p) < 1e-6);
