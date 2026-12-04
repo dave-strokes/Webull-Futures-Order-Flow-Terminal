@@ -8,6 +8,20 @@ An order flow trading terminal for CME index futures, built as a single HTML pag
 
 Please see [LIMITATIONS.md](LIMITATIONS.md) for what it can't do as well as other important information.
 
+## Do I need a subscription?
+
+**To try it out: no.** Test mode runs on made-up prices, trades and an order book, with no Webull, no Claude and no subscription. Every panel works. See [Testing without Webull](#testing-without-webull).
+
+**For real market data: yes.** Pick one:
+
+1. **Claude with the Webull connector.** You need:
+   - a Claude account with the Webull connector connected
+   - a Webull futures account
+   - **CME Group Futures Level 2** market data in Webull. The page reads the 10-level order book and tick-by-tick trades, which are Level 2 data. Free Level 1 (top of book only) won't fill the heatmap, ladder or tape. Check the current price in the Webull app; Webull has offered free Level 2 to new futures clients as a promotion.
+2. **Bring your own data.** Any provider (Databento, Rithmic, CQG, dxFeed and so on) with that provider's own subscription, plus a proxy server you write. None is included. See [Bring your own data](#bring-your-own-data).
+
+Using Webull's developer API (OpenAPI) for option 2? Its market data subscription is separate from the one in the Webull app, so Level 2 bought in the app doesn't cover the API.
+
 ## What's in it
 
 - **Liquidity heatmap.** Resting size at each price over time, built from Webull's 10-level order book, with big trades as bubbles, a volume profile, VWAP and key levels. Optional candles and a range cone.
@@ -22,7 +36,7 @@ Please see [LIMITATIONS.md](LIMITATIONS.md) for what it can't do as well as othe
 ## Requirements
 
 - A Claude account with the **Webull connector** connected.
-- A Webull account with US futures market data.
+- A Webull futures account with CME Group Futures Level 2 market data (see [Do I need a subscription?](#do-i-need-a-subscription)).
 
 Opened as a plain web page, it only shows "Live data only works when this page is open in Claude with your Webull connector."
 
