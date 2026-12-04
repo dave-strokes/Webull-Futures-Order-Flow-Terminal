@@ -4,10 +4,9 @@ An order flow trading terminal for CME index futures, built as a single HTML pag
 
 **Read only.** The page can't place, change or cancel orders. It only calls Webull's market data tools and the read-only account tools (account list, positions, open orders, order history).
 
-> **Disclaimer:** this most likely still needs a lot of work. Nothing here is trading advice. See [LIMITATIONS.md](LIMITATIONS.md) for what it can't do.
+> **Disclaimer:** this most likely still needs a lot of work. Nothing here is trading advice.
 
-Data is pretty slow if you're scalping. There is about a .5-1.5 second delay between communication from Webull to the page, which is all Webull allows.
-You can fix this buy using a dedicated data platform with API keys, such as databento.com
+Please see [LIMITATIONS.md](LIMITATIONS.md) for what it can't do as well as other important information.
 
 ## What's in it
 
