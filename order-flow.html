@@ -281,6 +281,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
           <div class="seg" role="group" aria-label="Time window"><button type="button" data-win="5">5m</button><button type="button" data-win="10">10m</button><button type="button" data-win="30">30m</button><button type="button" data-win="60">1h</button><button type="button" data-win="180">3h</button></div>
           <div class="seg" role="group" aria-label="Price zoom"><button type="button" id="zout" aria-label="Zoom out" title="Zoom price out (−)">−</button><button type="button" id="zin" aria-label="Zoom in" title="Zoom price in (+)">+</button></div>
           <button type="button" id="mCone" aria-pressed="true" title="How far price usually moves in the next few minutes">Cone</button>
+          <div class="seg" role="group" aria-label="Show on the heatmap"><button type="button" data-tg="dots" title="Big-trade bubbles">Dots</button><button type="button" data-tg="ae" title="Absorption and exhaustion flags">A/E</button><button type="button" data-tg="imb" title="Stacked imbalance zones">Imbal</button><button type="button" data-tg="npoc" title="Naked POCs (1-minute POCs price hasn't traded back to)">nPOC</button><button type="button" data-tg="hlv" title="VWAP, POC/VA and the key levels on the heatmap too (they're on the Structure chart)">Levels</button></div>
           <button type="button" id="liveBtn" class="live-on" title="Back to live (L, or double-click the chart)">Live</button>
         </div>
         <span class="info" title="Drag to pan. Scroll to zoom time. Drag or scroll the price scale to zoom price; double-click it to reset. Double-click the chart to go live. Pick a drawing tool at the top to draw on this chart.">i</span>
@@ -298,11 +299,11 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
         <h2 id="h-ms">Structure 5m</h2>
         <div class="bar-scroll">
           <div class="seg" role="group" aria-label="Structure marks"><button type="button" data-tg="swings">Swings</button><button type="button" data-tg="bos">BOS/CHoCH</button><button type="button" data-tg="amd">AMD</button><button type="button" data-tg="wyck">Wyckoff</button></div>
-          <div class="seg" role="group" aria-label="Levels, here and on the heatmap"><button type="button" data-tg="vwap">VWAP</button><button type="button" data-tg="pd">PDH/L</button><button type="button" data-tg="on">ONH/L</button><button type="button" data-tg="or">OR</button></div>
+          <div class="seg" role="group" aria-label="Levels"><button type="button" data-tg="vwap">VWAP</button><button type="button" data-tg="pd" title="Prior day high, low and close">PD H/L/C</button><button type="button" data-tg="on">ONH/L</button><button type="button" data-tg="or">OR</button><button type="button" data-tg="prof" title="This session's POC and value area, and the prior day's (pPOC, pVAH, pVAL)">POC/VA</button></div>
           <select id="msWin" aria-label="Structure time window"><option value="0" hidden>zoom</option><option value="2">2h</option><option value="4">4h</option><option value="8">8h</option><option value="24">24h</option></select>
           <button type="button" id="msLive" class="live-on" title="Latest candles, price fit to view (double-click the chart)">Latest</button>
         </div>
-        <span class="info" title="Scroll to zoom in and out. Drag sideways for history, up or down to move price. Drag the price scale to stretch it; double-click the scale to fit again. Level buttons also show or hide those lines on the heatmap. Hover a candle for swings and breaks.">i</span>
+        <span class="info" title="Scroll to zoom in and out. Drag sideways for history, up or down to move price. Drag the price scale to stretch it; double-click the scale to fit again. Hover a candle for swings and breaks.">i</span>
       </div>
       <div class="cv"><canvas id="ms"></canvas><canvas id="msOv" class="ov" role="img" aria-label="Five-minute ES candles with swing highs and lows, breaks of structure, ranges and key levels"></canvas></div>
     </section>
@@ -338,6 +339,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
         <h2 id="h-fp">Footprint 1m</h2>
         <div class="bar-scroll">
           <div class="seg" role="group" aria-label="Footprint values"><button type="button" data-fp="ba" aria-pressed="true">Bid×Ask</button><button type="button" data-fp="delta" aria-pressed="false">Delta</button><button type="button" data-fp="vol" aria-pressed="false">Volume</button></div>
+          <div class="seg" role="group" aria-label="Show on the footprint"><button type="button" data-tg="fpimb" title="Stacked imbalance rails">Imbal</button><button type="button" data-tg="fpabs" title="Absorption dots">Absorb</button><button type="button" data-tg="fpua" title="Unfinished auction marks">Unfin</button><button type="button" data-tg="fppoc" title="Box around each bar's POC">POC</button></div>
           <div class="seg" role="group" aria-label="Column width"><button type="button" id="fpNarrow" title="Narrower columns" aria-label="Narrower columns">−</button><button type="button" id="fpWide" title="Wider columns" aria-label="Wider columns">+</button></div>
           <button type="button" id="fpLive" class="live-on" title="Latest bars, price fit to view (double-click the chart)">Latest</button>
         </div>
@@ -432,12 +434,12 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     <li><b>Range cone:</b> how far price has typically moved over the next few minutes, based on the last 30 one-minute bars. About two times in three, price ends inside it. It shows how big a move would be normal, not which way it will go.</li>
     <li><b>Flow bias</b> combines who is hitting the bid or lifting the ask (last 30 seconds and 2 minutes) with which side of the book is heavier and growing. Above +25 it calls "up", below −25 "down", and 60 seconds later it checks itself against the midpoint between the best bid and ask: a hit is a move of at least 2 ticks the called way, a miss 2 ticks the other way, and anything smaller counts as flat. Using the midpoint and 2 ticks keeps trades bouncing between bid and ask from counting as moves. It makes one call at a time, so the same move is never scored twice. Its hit rate, kept in this browser, is shown underneath. Treat it as a reading of the order flow, not a forecast: short-term direction is close to a coin flip, so judge it only by its own record over many calls.</li>
     <li><b>Market structure (5 min):</b> its own chart under the heatmap. A swing high is a 5-minute candle whose high beats the candles on each side (how many is "Swing strength" in Settings, 2 by default). It's labeled HH or LH against the previous swing high, and HL or LL for lows (EQH/EQL when equal). A swing is drawn on its own candle, but it only counts once the candles to its right have closed; until then it shows faded as "H?" or "L?". <b>BOS</b> (break of structure) is a completed 5-minute candle closing beyond the last confirmed swing in the trend's direction. <b>CHoCH</b> (change of character, dashed) is the first such close against the trend. An × is a liquidity sweep: a wick through a confirmed swing that closed back. Every rule walks forward through closed candles using only what was known at each close, so nothing repaints after the fact. Hover a candle for the details.</li>
-    <li><b>AMD and Wyckoff:</b> a shaded box is a range: 6 candles inside 1.8× the 5-minute average range (<b>Accumulation</b>). <b>M</b> (manipulation) is a wick past the range's high or low that closes back inside. In Wyckoff terms that's a <b>Spring</b> under the low or an <b>Upthrust</b> (UT) over the high. <b>D</b> (distribution, the expansion) is the range then closing out the other side. Wyckoff calls that <b>SOS</b> going up or <b>SOW</b> going down. With Wyckoff on, a range is called an accumulation range if price fell into it, or a distribution range if price rose into it. The line along the top of the chart says which phase price is in now. These are mechanical labels for patterns people trade, not proof of what big traders intend.</li>
-    <li><b>Level buttons</b> (VWAP, PDH/PDL, ONH/ONL, OR) show or hide those lines on both the structure chart and the heatmap. Session times and the opening range length are in Settings, which spells out exactly which hours each level uses.</li>
+    <li><b>AMD and Wyckoff:</b> <b>A</b> (accumulation) is a shaded range: 6 five-minute candles inside 1.8× the average 5-minute range. <b>M</b> (manipulation) is a push past the range's high or low that comes back inside: a wick, or up to 3 candles closing outside. It's boxed in the color of the way it moved. <b>D</b> (distribution, the expansion) starts when a later candle closes past the middle of the range the other way. It's drawn as a box with an arrow from the top (or bottom) of the fake move to the end of the leg, and the leg ends once price gives back half of it. Holding outside for 4 candles is a real breakout, not M. In Wyckoff terms M is a <b>Spring</b> under the low or an <b>Upthrust</b> (UT) over the high, and D is <b>SOS</b> going up or <b>SOW</b> going down. The line along the top of the chart says which phase price is in now. These are mechanical labels for patterns people trade, not proof of what big traders intend.</li>
+    <li><b>Level buttons</b> (VWAP, PD H/L/C, ONH/ONL, OR, POC/VA) show or hide those lines on the structure chart. Lines off the top or bottom of the chart are pinned to the edge with an arrow. The heatmap's <b>Levels</b> button puts them on the heatmap too (off by default). The other heatmap buttons hide or show the big-trade dots, absorption/exhaustion flags, imbalance zones and naked POCs; the footprint has its own. Session times and the opening range length are in Settings.</li>
     <li><b>MES and your fills:</b> lined up in time with the heatmap (pan or zoom either one). Triangles are fills at their real MES price and time: solid for your live Futures account, hollow with a P for paper fills you type in. The solid line is your average entry, dashed lines are working limit and stop orders. Hovering shows the same moment as a dashed line on the heatmap, and clicking a fill moves the heatmap there. The position panel shows contracts, average entry and unrealized P&amp;L at the MES price ($5 a point), and when the account last synced. It says "stale" after 20 seconds without a sync. Webull's connector has no live event feed, so the page asks every 5 seconds for positions and working orders and every 15 seconds for today's orders. Orders placed by hand in Webull Desktop or the mobile app show up in order history (checked on 2026-12-03 with the Margin account). Webull returns one average fill price and the last fill time per order, not each fill, so those markers are labeled order summaries. Paper accounts aren't visible to the connector, so paper fills are entered by hand and kept in this browser. The account is only read: this page has no tool that can place, change or cancel orders.</li>
     <li><b>Trade setup:</b> reads the 5-minute structure, the levels and the live flow in plain English. <b>Long/Short Setup Forming</b>: the trend points that way and price pulled back to a level (last swing, VWAP, prior day, overnight, opening range, range edge), or a sweep or Spring just happened there. <b>Confirmed</b>: a 5-minute candle tested the level and closed away from it, absorption fired there, or structure broke that way after the sweep. A setup against the 5-minute trend with order flow disagreeing stays at Forming. <b>Failing</b>: price is already through the invalidation, before the 5-minute candle has closed. <b>Review Exit</b>, when you have a position: structure broke against you, a candle closed back through VWAP, absorption or strong flow went against you, or price is at the next level. Every suggestion names the level, what triggered it and what would make it wrong (a 5-minute close past the level). ES prices are converted to MES with the current MES−ES difference.</li>
     <li><b>Lines:</b> VWAP (amber), prior day high/low/close (PDH, PDL, PDC), overnight high/low (ONH, ONL), the opening range (ORH, ORL; 9:30–9:45 by default, set in Settings), the prior day's point of control and value area (pPOC, pVAH, pVAL), and this session's point of control and value area (POC, VAH, VAL).</li>
-    <li><b>Sessions:</b> VWAP, cumulative delta, the volume profile and POC/VAH/VAL all restart at 9:30 ET and again at 18:00 ET. If you open the page partway through a session, the profile fills the missing minutes from 1-minute bars, spreading each bar's volume evenly over its range; that part is drawn in gray. Cumulative delta can't be rebuilt that way, so it starts from your first trade and says so. The prior day's POC and value area are estimated the same way from 5-minute bars.</li>
+    <li><b>Sessions:</b> VWAP runs over the whole futures trading day from 18:00 ET, like Webull's VWAP on futures. Cumulative delta, the volume profile and POC/VAH/VAL restart at 9:30 ET and again at 18:00 ET. If you open the page partway through a session, the profile fills the missing minutes from 1-minute bars, spreading each bar's volume evenly over its range; that part is drawn in gray. Cumulative delta can't be rebuilt that way, so it starts from your first trade and says so. The prior day's POC and value area are estimated the same way from 5-minute bars.</li>
     <li><b>Contract roll:</b> with "Follow the front month" on, the page switches both contracts (for example ESZ6 to ESH7) 8 days before expiry, at the 18:00 ET open. Turn it off in Settings to read a different month by hand.</li>
     <li><b>Shaded bands</b> are stacked imbalances: three or more prices in a row where one side traded at least 3× the other. They stay on the chart until price trades through them. <b>Dotted lines</b> are naked POCs: a bar's busiest price that price hasn't come back to yet.</li>
     <li><b>Footprint marks:</b> a small triangle at a bar's high or low is an unfinished auction (both sides still trading at the extreme). An "A" marks possible absorption: heavy selling at the low (or buying at the high) while the bar closed the other way. These are rules of thumb, not signals.</li>
@@ -502,7 +504,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     rthStart: store.get("rthStart", 570), rthEnd: store.get("rthEnd", 960), orMin: store.get("orMin", 15),
     swN: store.get("swN", 2), msWin: store.get("msWin", 4), posSrc: store.get("posSrc", "live"),
     msBars: store.get("msBars", store.get("msWin", 4) * 12), fpColW: store.get("fpColW", 108), candlePx: store.get("candlePx", 12), palette: store.get("palette", "classic"),
-    tg: Object.assign({ swings: true, bos: true, amd: true, wyck: false, vwap: true, pd: true, on: true, or: true }, store.get("tg", {})),
+    tg: Object.assign({ swings: true, bos: true, amd: true, wyck: false, vwap: true, pd: true, on: true, or: true, prof: true, dots: true, ae: true, imb: true, npoc: true, hlv: false, fpimb: true, fpabs: true, fpua: true, fppoc: true }, store.get("tg", {})),
   };
   // live: the right edge follows the newest data. ahead: empty space right of the live price, as a share of the window.
   // fpOff / msOff: how many bars back from the newest the right edge sits (fractional, so panning is smooth).
@@ -556,6 +558,11 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     }
     const prevMid = etTodayAt(now, 0) - 12 * 3600000;
     return { t: etTodayAt(prevMid, eve), end: etTodayAt(now, rth), label: "from 18:00 ET", short: "18:00" };
+  }
+  // VWAP runs over the whole CME trading day, from 18:00 ET, the way Webull draws it on futures (not reset at 9:30).
+  function vwapFrom(t) {
+    const s = et(t).sec;
+    return s >= 64800 ? etTodayAt(t, 64800) : etTodayAt(etTodayAt(t, 0) - 12 * 3600000, 64800);
   }
   function hm(min) { return Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"); }
   const parseBarTime = (s) => Date.parse(String(s).replace(/([+-]\d\d)(\d\d)$/, "$1:$2"));
@@ -782,17 +789,28 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
   async function seedHistory(a) {
     const now = Date.now(), target = D;
     a = a || vwapAnchor(now);
-    target.vwapAnchor = a; target.vwapPV = 0; target.vwapV = 0; target.vwapSeeded = false;
+    const vf = vwapFrom(a.t);
+    target.vwapAnchor = a; target.vwapFrom = vf; target.vwapPV = 0; target.vwapV = 0; target.vwapSeeded = false;
     const curMin = Math.floor(now / 60000) * 60000;
     target.vwapLiveFrom = curMin;
     try {
       const bars = barsOf(await call("get_futures_bars", { symbols: S.flowSym, category: "US_FUTURES", timespan: "M1", count: 1200 }));
       if (D !== target) return;
-      let lastSeeded = null;
+      let lastSeeded = null, firstM1 = Infinity;
+      for (const b of bars) { const o = histBar(b); if (o) firstM1 = Math.min(firstM1, o.t); }
+      // 1200 one-minute bars reach back 20 hours; the start of a long day comes from 5-minute bars
+      if (firstM1 > vf && isFinite(firstM1)) {
+        const b5 = barsOf(await call("get_futures_bars", { symbols: S.flowSym, category: "US_FUTURES", timespan: "M5", count: 300 }));
+        if (D !== target) return;
+        for (const b of b5) {
+          const o = histBar(b);
+          if (o && o.t >= vf && o.t + 300000 <= firstM1 && o.v > 0) { target.vwapPV += ((o.h + o.l + o.c) / 3) * o.v; target.vwapV += o.v; }
+        }
+      }
       for (const b of bars) {
         const o = histBar(b); if (!o) continue;
         target.hist.set(o.t, o);
-        if (o.t >= a.t && o.t < curMin && o.v > 0) {
+        if (o.t >= vf && o.t < curMin && o.v > 0) {
           target.vwapPV += ((o.h + o.l + o.c) / 3) * o.v;
           target.vwapV += o.v;
           if (lastSeeded == null || o.t > lastSeeded) lastSeeded = o.t;
@@ -1642,6 +1660,14 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     ctx.save(); ctx.beginPath(); ctx.rect(plotL, plotT, plotW, plotH); ctx.clip();
     ctx.fillStyle = RAMP[0]; ctx.fillRect(plotL, plotT, plotW, plotH);
 
+    // Candle size: always the one picked (Auto follows the zoom). In candle mode, things that belong to a moment in time
+    // (big-trade dots, imbalance zones, naked POCs) sit on the candle they happened in, so they move with the candles.
+    const tf = S.ctf || candleTf(win, plotW);
+    const slot = (t) => Math.floor(t / tf) * tf;
+    const onCandle = S.candles && tf >= 60000; // 1-minute things only snap to candles of a minute or more
+    const printX = (t) => (S.candles ? X(slot(t) + tf / 2) : X(t));
+    G.heat.printX = printX;
+
     // liquidity
     const q = heatScale();
     const lineH = rowH >= 5 ? rowH - 1 : rowH + 0.5; // a hairline gap between prices, like Bookmap
@@ -1653,11 +1679,26 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       ctx.fillStyle = ramp(heatX(sz, q));
       ctx.fillRect(x0, Y(p) - rowH / 2, Math.max(1, x1 - x0 + 0.6), lineH);
     };
-    for (let i = oldLower(tStart); i < D.old.length; i++) { const s = D.old[i]; if (s.t0 <= tEnd) paint(s.t0, s.t1, s.p, s.sz, s.mem ? 0.45 : 1); }
-    for (let i = segLower(tStart); i < D.segs.length; i++) { const s = D.segs[i]; if (s.t0 <= tEnd) paint(s.t0, s.t1, s.p, s.sz, s.mem ? 0.45 : 1); }
+    // With candles on, the heatmap is drawn in candle-wide columns: each cell is the time-weighted average size resting
+    // at that price during that candle, so the liquidity lines up with the candles at any candle size.
+    const agg = S.candles ? new Map() : null;
+    const add = (t0, t1, p, sz, mem) => {
+      if (!agg) return paint(t0, t1, p, sz, mem ? 0.45 : 1);
+      if (p > hi + S.tick || p < lo - S.tick) return;
+      t0 = Math.max(t0, slot(tStart)); t1 = Math.min(t1, tEnd);
+      for (let s = slot(t0); s < t1; s += tf) {
+        const dt = Math.min(t1, s + tf) - Math.max(t0, s); if (dt <= 0) continue;
+        const key = s + "|" + p; let c = agg.get(key);
+        if (!c) agg.set(key, (c = { s, p, w: 0, m: 0 }));
+        c.w += sz * dt; if (mem) c.m += dt;
+      }
+    };
+    for (let i = oldLower(tStart); i < D.old.length; i++) { const s = D.old[i]; if (s.t0 <= tEnd) add(s.t0, s.t1, s.p, s.sz, s.mem); }
+    for (let i = segLower(tStart); i < D.segs.length; i++) { const s = D.segs[i]; if (s.t0 <= tEnd) add(s.t0, s.t1, s.p, s.sz, s.mem); }
+    for (const [k, o] of D.open) add(o.t0, le, unpk(k), o.sz, o.mem);
+    if (agg) for (const c of agg.values()) { const span = clamp(le - c.s, 1, tf); paint(c.s, c.s + tf, c.p, c.w / span, c.m > span / 2 ? 0.45 : 1); }
     for (const [k, o] of D.open) {
       const p = unpk(k);
-      paint(o.t0, le, p, o.sz, o.mem ? 0.45 : 1);
       // the current book, carried faintly into the empty space ahead (only prices Webull is sending right now)
       if (V.live && tEnd > le && !o.mem) paint(le, tEnd, p, o.sz, 0.18);
     }
@@ -1668,23 +1709,15 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     ctx.strokeStyle = hexA(C.fg, 0.05); ctx.lineWidth = 1;
     for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) { const y = Math.round(Y(p)) + 0.5; ctx.beginPath(); ctx.moveTo(plotL, y); ctx.lineTo(plotL + plotW, y); ctx.stroke(); }
 
-    // Candle size: always the one picked (Auto follows the zoom). In candle mode, things that belong to a moment in time
-    // (big-trade dots, imbalance zones, naked POCs) sit on the candle they happened in, so they move with the candles.
-    const tf = S.ctf || candleTf(win, plotW);
-    const slot = (t) => Math.floor(t / tf) * tf;
-    const onCandle = S.candles && tf >= 60000; // 1-minute things only snap to candles of a minute or more
-    const printX = (t) => (S.candles ? X(slot(t) + tf / 2) : X(t));
-    G.heat.printX = printX;
-
     // stacked imbalance zones + naked POCs
-    for (const z of activeZones()) {
+    if (S.tg.imb) for (const z of activeZones()) {
       const x0 = X(onCandle ? slot(z.t) : z.t), x1 = z.end ? X(onCandle ? slot(z.end - 60000) + tf : z.end) : plotL + plotW;
       if (x1 < plotL) continue;
       ctx.fillStyle = hexA(z.side === "B" ? C.buy : C.sell, z.end ? 0.06 : 0.14);
       ctx.fillRect(x0, Y(z.hi) - rowH / 2, x1 - x0, Y(z.lo) - Y(z.hi) + rowH);
     }
     ctx.setLineDash([2, 3]); ctx.strokeStyle = hexA(C.fg, 0.5); ctx.lineWidth = 1;
-    for (const n of nakedPocs()) { const y = Math.round(Y(n.p)) + 0.5; ctx.beginPath(); ctx.moveTo(Math.max(plotL, X(onCandle ? slot(n.t) + tf : n.t + 60000)), y); ctx.lineTo(plotL + plotW, y); ctx.stroke(); }
+    if (S.tg.npoc) for (const n of nakedPocs()) { const y = Math.round(Y(n.p)) + 0.5; ctx.beginPath(); ctx.moveTo(Math.max(plotL, X(onCandle ? slot(n.t) + tf : n.t + 60000)), y); ctx.lineTo(plotL + plotW, y); ctx.stroke(); }
     ctx.setLineDash([]);
 
     // candles (candle mode), or a gray close line for the minutes before the page saw any trades (line mode)
@@ -1722,9 +1755,9 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       ctx.beginPath(); ctx.moveTo(plotL, y); ctx.lineTo(plotL + plotW, y); ctx.stroke();
       ctx.setLineDash([]); labels.push({ y, text: label, col });
     };
-    for (const L of D.levels) if (levelOn(L.id)) refLine(L.p, hexA(C.mes, 0.8), [7, 4], L.id);
-    if (ps) { refLine(ps.vah, hexA(C.fg, 0.35), [1, 3], "VAH"); refLine(ps.val, hexA(C.fg, 0.35), [1, 3], "VAL"); refLine(ps.poc, hexA(C.vwap, 0.6), [1, 2], "POC"); }
-    if (S.tg.vwap) refLine(vwap(), C.vwap, [], "VWAP", 1.5);
+    if (S.tg.hlv) for (const L of D.levels) if (levelOn(L.id)) refLine(L.p, hexA(C.mes, 0.8), [7, 4], L.id);
+    if (ps && S.tg.hlv && S.tg.prof) { refLine(ps.vah, hexA(C.fg, 0.35), [1, 3], "VAH"); refLine(ps.val, hexA(C.fg, 0.35), [1, 3], "VAL"); refLine(ps.poc, hexA(C.vwap, 0.6), [1, 2], "POC"); }
+    if (S.tg.hlv && S.tg.vwap) refLine(vwap(), C.vwap, [], "VWAP", 1.5);
     // your working orders and average entry, converted from MES to ES with the current MES−ES difference
     {
       const bs = basis(), pos = curPos();
@@ -1783,7 +1816,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
 
     // big trades: with candles on, prints in the same candle, price and side merge into one dot sized by their total
     const dots = [], byKey = new Map();
-    for (const pr of D.prints) {
+    if (S.tg.dots) for (const pr of D.prints) {
       if (pr.t < tStart || pr.t > tEnd) continue;
       const key = S.candles ? slot(pr.t) + "|" + pk(pr.p) + "|" + pr.s : null;
       const d = key && byKey.get(key);
@@ -1804,7 +1837,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     // absorption (A) and exhaustion (E) alerts: a tick line at the level, and a flag on the side the move is expected from
     const marks = [];
     ctx.font = "700 10px " + MONO; ctx.textBaseline = "middle"; ctx.textAlign = "center";
-    for (const a of D.alerts) {
+    if (S.tg.ae) for (const a of D.alerts) {
       if (a.t < tStart - 60000 || a.t > tEnd || a.lvl < lo || a.lvl > hi) continue;
       const x = printX(a.t), y = Y(a.lvl), col = a.dir > 0 ? C.buy : C.sell;
       const fy = y + a.dir * 13; // flag below the level when it calls up, above when it calls down
@@ -1993,7 +2026,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       const oY = Y(bucket(b.o)), cY = Y(bucket(b.c));
       ctx.fillStyle = b.c >= b.o ? C.up : C.dn; ctx.fillRect(cx - (compact ? 1 : 2), Math.min(oY, cY), compact ? 3 : 5, Math.abs(oY - cY) + rowH);
       // stacked imbalance rails (tick-level zones mapped to rows)
-      if (!compact) for (const z of an.zones) {
+      if (!compact && S.tg.fpimb) for (const z of an.zones) {
         const y0 = Y(bucket(z.hi)), y1 = Y(bucket(z.lo)) + rowH;
         ctx.fillStyle = z.side === "B" ? C.buy : C.sell;
         ctx.fillRect(z.side === "B" ? x + colW - 5 : x + 12, y0 + 1, 3, y1 - y0 - 2);
@@ -2004,7 +2037,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
         if (S.fpMode === "vol") ctx.fillStyle = hexA(C.fg, 0.05 + 0.3 * (vol / mxV));
         else ctx.fillStyle = hexA(d >= 0 ? C.buy : C.sell, 0.07 + 0.4 * (Math.abs(d) / mxD));
         ctx.fillRect(cellX, y + 0.5, cellW, Math.max(1, rowH - 1));
-        if (bp === pocB && rowH >= 4) { ctx.strokeStyle = C.vwap; ctx.lineWidth = 1; ctx.strokeRect(cellX + 0.5, y + 1, cellW - 1, rowH - 2); }
+        if (bp === pocB && rowH >= 4 && S.tg.fppoc) { ctx.strokeStyle = C.vwap; ctx.lineWidth = 1; ctx.strokeRect(cellX + 0.5, y + 1, cellW - 1, rowH - 2); }
         if (!showText) continue;
         const fs0 = Math.min(colW >= 150 ? 12.5 : 11, rowH - 2), mid = y + rowH / 2;
         // shrink the text to fit the column; when bid×ask can't fit even small, show the delta instead of leaving the cell blank
@@ -2032,10 +2065,10 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       }
       // unfinished auctions
       ctx.fillStyle = C.vwap;
-      if (!compact && an.uHi) { const y = Y(bucket(b.h)); ctx.beginPath(); ctx.moveTo(cellX + cellW - 9, y + 1); ctx.lineTo(cellX + cellW - 1, y + 1); ctx.lineTo(cellX + cellW - 5, y + 6); ctx.fill(); }
-      if (!compact && an.uLo) { const y = Y(bucket(b.l)) + rowH; ctx.beginPath(); ctx.moveTo(cellX + cellW - 9, y - 1); ctx.lineTo(cellX + cellW - 1, y - 1); ctx.lineTo(cellX + cellW - 5, y - 6); ctx.fill(); }
+      if (!compact && S.tg.fpua && an.uHi) { const y = Y(bucket(b.h)); ctx.beginPath(); ctx.moveTo(cellX + cellW - 9, y + 1); ctx.lineTo(cellX + cellW - 1, y + 1); ctx.lineTo(cellX + cellW - 5, y + 6); ctx.fill(); }
+      if (!compact && S.tg.fpua && an.uLo) { const y = Y(bucket(b.l)) + rowH; ctx.beginPath(); ctx.moveTo(cellX + cellW - 9, y - 1); ctx.lineTo(cellX + cellW - 1, y - 1); ctx.lineTo(cellX + cellW - 5, y - 6); ctx.fill(); }
       // absorption
-      for (const a of an.absorb) {
+      if (S.tg.fpabs) for (const a of an.absorb) {
         const y = Y(bucket(unpk(a.k))) + rowH / 2, rr = compact ? 4 : 6;
         ctx.beginPath(); ctx.arc(cellX + rr + 1, y, rr, 0, Math.PI * 2); ctx.fillStyle = a.side === "B" ? C.buy : C.sell; ctx.fill();
         if (!compact) { ctx.fillStyle = C.bg; ctx.font = "700 9px " + MONO; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("A", cellX + 7, y + 0.5); ctx.textAlign = "left"; }
@@ -2143,7 +2176,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
 
   // ---------- shared helpers for structure, MES and positions ----------
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const LV_GROUP = { PDH: "pd", PDL: "pd", PDC: "pd", ONH: "on", ONL: "on", ORH: "or", ORL: "or" };
+  const LV_GROUP = { PDH: "pd", PDL: "pd", PDC: "pd", ONH: "on", ONL: "on", ORH: "or", ORL: "or", pPOC: "prof", pVAH: "prof", pVAL: "prof" };
   const levelOn = (id) => { const g = LV_GROUP[id]; return g ? !!S.tg[g] : true; };
   const MULT = { MES: 5, ES: 50, MNQ: 2, NQ: 20, MYM: 0.5, YM: 5, M2K: 5, RTY: 50 };
   const multOf = (sym) => MULT[rootOf(String(sym || "").toUpperCase())] || 5;
@@ -2190,11 +2223,12 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
   //   BOS / CHoCH: a candle closes beyond the latest confirmed swing. With the trend it's a break of structure,
   //                against the last break it's a change of character.
   //   Sweep:       a candle wicks beyond a confirmed swing and closes back inside (stops taken, no follow-through).
-  //   AMD:         Accumulation = 6 candles inside 1.8× the 5-min ATR. Manipulation = a wick beyond that range that closes
-  //                back inside. Distribution = the range then breaks the way opposite the sweep (the expansion).
+  //   AMD:         Accumulation = 6 candles inside 1.8× the 5-min ATR. Manipulation = a push past the range (a wick, or up to
+  //                EXC_MAX closes outside) that comes back inside. Distribution = after that, a close past the middle of the
+  //                range the other way; the leg runs until it gives back half. Holding outside longer than EXC_MAX is a real break.
   //   Wyckoff:     the same range read by what came before it; the sweep of its low is a Spring, of its high an Upthrust,
   //                the break after a Spring is a sign of strength (SOS), after an Upthrust a sign of weakness (SOW).
-  const BOX_N = 6, BOX_ATR = 1.8;
+  const BOX_N = 6, BOX_ATR = 1.8, EXC_MAX = 3;
   function structure() {
     const bars = bars5(), N = S.swN, key = CACHE.b5Key + ":" + N;
     if (CACHE.stKey === key) return CACHE.st;
@@ -2232,7 +2266,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       else { s.lbl = !pL ? "L" : Math.abs(s.p - pL.p) <= tk / 2 ? "EQL" : s.p > pL.p ? "HL" : "LL"; pL = s; }
     }
     const events = [], boxes = [];
-    let trend = 0, si = 0, actH = null, actL = null, box = null, knownH = null, knownL = null;
+    let trend = 0, si = 0, actH = null, actL = null, box = null, dz = null, knownH = null, knownL = null;
     for (let j = 0; j < n; j++) {
       const b = done[j], ct = b.t + M5, atr = atrAt[j];
       while (si < swings.length && swings[si].conf <= b.t) { const s = swings[si++]; if (s.type === "H") { actH = s; knownH = s; } else { actL = s; knownL = s; } }
@@ -2240,54 +2274,90 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       if (actL && !actL.swept && b.l < actL.p - eps && b.c >= actL.p - eps) { actL.swept = ct; events.push({ kind: "SWEEP", dir: 1, t: b.t, ct, p: actL.p, x: b.l, ref: actL.lbl, refT: actL.t }); }
       if (actH && b.c > actH.p + eps) { events.push({ kind: trend < 0 ? "CHoCH" : "BOS", dir: 1, t: b.t, ct, p: actH.p, from: actH.t, ref: actH.lbl, c: b.c }); actH.broken = ct; actH = null; trend = 1; }
       if (actL && b.c < actL.p - eps) { events.push({ kind: trend > 0 ? "CHoCH" : "BOS", dir: -1, t: b.t, ct, p: actL.p, from: actL.t, ref: actL.lbl, c: b.c }); actL.broken = ct; actL = null; trend = -1; }
+      // the distribution leg runs until price gives back half of it or a new range forms
+      if (dz && !box) {
+        if (dz.dir > 0 ? b.h >= dz.x : b.l <= dz.x) { dz.x = dz.dir > 0 ? b.h : b.l; dz.t1 = ct; }
+        else if (Math.abs(b.c - dz.x) > 0.5 * Math.abs(dz.x - dz.from)) dz = null;
+      }
       if (box) {
-        if (b.c > box.hi + eps || b.c < box.lo - eps) {
-          const dir = b.c > box.hi ? 1 : -1, m = box.manip;
-          box.t1 = b.t; box.end = ct; box.out = dir;
-          events.push({ kind: m && m.dir === dir ? "DIST" : "BREAK", dir, t: b.t, ct, p: dir > 0 ? box.hi : box.lo, c: b.c, box });
-          box = null;
-        } else {
-          if (b.h > box.hi + eps || b.l < box.lo - eps) {
-            const dir = b.h > box.hi + eps ? -1 : 1;
-            const ev = { kind: "MANIP", dir, t: b.t, ct, p: dir < 0 ? box.hi : box.lo, x: dir < 0 ? b.h : b.l, box };
-            box.manip = ev; events.push(ev);
+        const m = box.manip, mid = (box.hi + box.lo) / 2;
+        const out = b.c > box.hi + eps ? 1 : b.c < box.lo - eps ? -1 : 0;
+        if (m && b.t >= m.t1 && (m.dir > 0 ? b.c > mid + eps : b.c < mid - eps)) {
+          // D: after the fake move, a candle closes past the middle of the range the other way
+          box.t1 = m.t0; box.end = ct; box.out = m.dir;
+          dz = { dir: m.dir, t0: m.t1, t1: ct, from: m.x, x: m.dir > 0 ? b.h : b.l, conf: b.t };
+          for (let q = j - 1; q >= 0 && done[q].t >= m.t1; q--) dz.x = m.dir > 0 ? Math.max(dz.x, done[q].h) : Math.min(dz.x, done[q].l);
+          events.push({ kind: "DIST", dir: m.dir, t: b.t, ct, p: mid, c: b.c, box, dz });
+          box.dz = dz; box = null;
+        } else if (out && box.exc && box.exc.dir === out) {
+          const e = box.exc;
+          e.n++; e.hi = Math.max(e.hi, b.h); e.lo = Math.min(e.lo, b.l);
+          if (out > 0 ? b.h > e.x : b.l < e.x) { e.x = out > 0 ? b.h : b.l; e.xt = b.t; }
+          if (e.n > EXC_MAX) {
+            // held outside: a real breakout, not a fake
+            box.t1 = e.t; box.end = ct; box.out = out;
+            events.push({ kind: "BREAK", dir: out, t: e.t, ct, p: out > 0 ? box.hi : box.lo, c: b.c, box });
+            box = null;
           }
-          box.t1 = b.t + M5;
+        } else if (out) {
+          box.exc = { dir: out, t: b.t, n: 1, x: out > 0 ? b.h : b.l, xt: b.t, hi: b.h, lo: b.l };
+        } else {
+          // back inside: if price was outside (closes or just a wick), that push was the manipulation
+          let e = box.exc;
+          if (!e && b.h > box.hi + eps) e = { dir: 1, t: b.t, x: b.h, xt: b.t, hi: b.h, lo: b.l };
+          else if (!e && b.l < box.lo - eps) e = { dir: -1, t: b.t, x: b.l, xt: b.t, hi: b.h, lo: b.l };
+          else if (e) { e.hi = Math.max(e.hi, b.h); e.lo = Math.min(e.lo, b.l); if (e.dir > 0 ? b.h > e.x : b.l < e.x) { e.x = e.dir > 0 ? b.h : b.l; e.xt = b.t; } }
+          box.exc = null;
+          if (e && box.manip && box.manip.dir === -e.dir) {
+            // another poke at the same side is part of the same manipulation: grow it, keep where it started
+            const pm = box.manip;
+            if (e.dir > 0 ? e.x > pm.x : e.x < pm.x) { pm.x = e.x; pm.t = e.xt; }
+            pm.t1 = ct; pm.hi = Math.max(pm.hi, e.hi); pm.lo = Math.min(pm.lo, e.lo);
+          } else if (e) {
+            const ev ={ kind: "MANIP", dir: -e.dir, t: e.xt, ct, p: e.dir > 0 ? box.hi : box.lo, x: e.x, box, t0: e.t, t1: ct, hi: e.hi, lo: e.lo };
+            box.manip = ev; events.push(ev);
+          } else box.t1 = ct;
         }
       } else if (j >= BOX_N - 1 && atr > 0) {
         let hi = -Infinity, lo = Infinity;
         for (let q = j - BOX_N + 1; q <= j; q++) { hi = Math.max(hi, done[q].h); lo = Math.min(lo, done[q].l); }
-        if (hi - lo <= BOX_ATR * atr) { box = { t0: done[j - BOX_N + 1].t, t1: b.t + M5, hi, lo, found: ct, before: trend, manip: null, end: null }; boxes.push(box); }
+        if (hi - lo <= BOX_ATR * atr) { box = { t0: done[j - BOX_N + 1].t, t1: ct, hi, lo, found: ct, before: trend, manip: null, exc: null, end: null }; boxes.push(box); dz = null; }
       }
     }
     const lastBreak = events.filter((e) => e.kind === "BOS" || e.kind === "CHoCH").pop() || null;
     const lastT = n ? done[n - 1].t + M5 : 0;
     let phase;
-    const after = events.filter((e) => (e.kind === "DIST" || e.kind === "BREAK") && lastT - e.ct < 12 * M5).pop();
+    const after = events.filter((e) => e.kind === "BREAK" && lastT - e.ct < 12 * M5).pop();
     const up = (d) => (d > 0 ? "up" : "down");
     if (box && box.manip) {
       const m = box.manip;
-      phase = { name: "Manipulation", wy: m.dir > 0 ? "Spring" : "Upthrust", text: "price wicked past the range " + (m.dir > 0 ? "low " + fP(box.lo) : "high " + fP(box.hi)) + " at " + tHM(m.t) + " and closed back inside. Watching for a break " + up(m.dir) + "." };
+      phase = { name: "Manipulation", wy: m.dir > 0 ? "Spring" : "Upthrust", text: "price pushed past the range " + (m.dir > 0 ? "low " + fP(box.lo) : "high " + fP(box.hi)) + " to " + fP(m.x) + " at " + tHM(m.t) + " and came back inside. Distribution starts on a 5-min close " + (m.dir > 0 ? "above " : "below ") + fP((box.hi + box.lo) / 2) + " (mid-range)." };
+    } else if (box && box.exc) {
+      phase = { name: "Testing the range", wy: "", text: "closed " + (box.exc.dir > 0 ? "above " + fP(box.hi) : "below " + fP(box.lo)) + " at " + tHM(box.exc.t) + ". Back inside within " + EXC_MAX + " candles = manipulation; holding out = a real breakout." };
     } else if (box) {
       phase = { name: "Accumulation", wy: box.before < 0 ? "accumulation range (after a fall)" : box.before > 0 ? "distribution range (after a rise)" : "trading range", text: "5-min range " + fP(box.lo) + "–" + fP(box.hi) + " since " + tHM(box.t0) + "." };
+    } else if (dz) {
+      phase = { name: "Distribution", wy: dz.dir > 0 ? "SOS (sign of strength)" : "SOW (sign of weakness)", text: "the fake move to " + fP(dz.from) + " reversed; expanding " + up(dz.dir) + " since " + tHM(dz.conf) + ", " + (dz.dir > 0 ? "high " : "low ") + "so far " + fP(dz.x) + "." };
     } else if (after) {
-      phase = after.kind === "DIST"
-        ? { name: "Distribution", wy: after.dir > 0 ? "SOS (sign of strength)" : "SOW (sign of weakness)", text: "broke " + up(after.dir) + " out of the range at " + tHM(after.t) + " after sweeping the other side: the expansion leg." }
-        : { name: "Range break", wy: "", text: "broke " + up(after.dir) + " out of the range at " + tHM(after.t) + " with no sweep first." };
+      phase = { name: "Range break", wy: "", text: "broke " + up(after.dir) + " out of the range at " + tHM(after.t) + " with no fake move first." };
     } else if (trend) {
       phase = { name: trend > 0 ? "Trending up" : "Trending down", wy: trend > 0 ? "markup" : "markdown", text: "last " + lastBreak.kind + " " + up(lastBreak.dir) + " at " + tHM(lastBreak.t) + " through the " + lastBreak.ref + " at " + fP(lastBreak.p) + "." };
     } else phase = { name: "No structure yet", wy: "", text: "needs a few more completed 5-min candles." };
     CACHE.stKey = key;
-    CACHE.st = { all: bars, done, swings, pending, events, boxes, trend, lastBreak, atr: n ? atrAt[n - 1] : null, openBox: box, knownH, knownL, actH, actL, phase };
+    CACHE.st = { all: bars, done, swings, pending, events, boxes, trend, lastBreak, atr: n ? atrAt[n - 1] : null, openBox: box, dz, knownH, knownL, actH, actL, phase };
     return CACHE.st;
   }
   // VWAP at the end of each minute of the current session, from 1-minute bars.
   function vwapSeries() {
     if (!D.sess) return [];
-    const key = GEN.bars + ":" + D.sess.t + ":" + Math.floor(Date.now() / 5000);
+    const from = D.vwapFrom || vwapFrom(D.sess.t);
+    const key = GEN.bars + ":" + from + ":" + D.m5At + ":" + Math.floor(Date.now() / 5000);
     if (CACHE.vsKey === key) return CACHE.vs;
-    const out = []; let pv = 0, v = 0;
-    for (let m = D.sess.t, end = Date.now(); m <= end; m += 60000) {
+    const out = []; let pv = 0, v = 0, first = Infinity;
+    for (const t of D.hist.keys()) if (t >= from && t < first) first = t;
+    // before the 1-minute history starts, use 5-minute bars
+    for (const b of D.m5) if (b.t >= from && b.t + M5 <= first && b.v > 0) { pv += ((b.h + b.l + b.c) / 3) * b.v; v += b.v; out.push({ t: b.t + M5, p: pv / v }); }
+    for (let m = isFinite(first) ? first : from, end = Date.now(); m <= end; m += 60000) {
       const b = candleAt(m); if (!b || !(b.v > 0)) continue;
       pv += ((b.h + b.l + b.c) / 3) * b.v; v += b.v; out.push({ t: m + 60000, p: pv / v });
     }
@@ -2296,7 +2366,9 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
   }
   function msLevels() {
     const out = [];
-    for (const L of D.levels) if (LV_GROUP[L.id] && L.id !== "PDC" && levelOn(L.id)) out.push({ id: L.id, p: L.p, col: hexA(C.mes, 0.85) });
+    for (const L of D.levels) if (levelOn(L.id)) out.push({ id: L.id, p: L.p, col: L.id[0] === "p" ? hexA(C.fg, 0.45) : hexA(C.mes, 0.85), dot: L.id[0] === "p" });
+    const ps = S.tg.prof && profileStats();
+    if (ps) out.push({ id: "POC", p: ps.poc, col: hexA(C.vwap, 0.7), dot: true }, { id: "VAH", p: ps.vah, col: hexA(C.fg, 0.45), dot: true }, { id: "VAL", p: ps.val, col: hexA(C.fg, 0.45), dot: true });
     if (S.tg.vwap) { const v = vwap(); if (v) out.push({ id: "VWAP", p: v, col: C.vwap, vw: true }); }
     return out;
   }
@@ -2370,16 +2442,43 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     // AMD / Wyckoff ranges
     if (S.tg.amd || S.tg.wyck) {
       for (const bx of st.boxes) {
-        const endT = bx.end ? bx.t1 : all[n - 1].t + M5;
-        if (endT < t0 || bx.t0 > right.t) continue;
+        const endT = bx.end ? bx.t1 : bx.manip ? bx.manip.t0 : all[n - 1].t + M5;
+        if (Math.max(endT, bx.dz ? bx.dz.t1 : 0, bx.manip ? bx.manip.t1 : 0) < t0 || bx.t0 > right.t) continue;
         const x0 = X(bx.t0) - slotW / 2, x1 = X(endT) - slotW / 2;
         ctx.fillStyle = hexA(C.mes, bx.end ? 0.06 : 0.11); ctx.fillRect(x0, Y(bx.hi), x1 - x0, Y(bx.lo) - Y(bx.hi));
         ctx.strokeStyle = hexA(C.mes, 0.55); ctx.setLineDash([3, 3]); ctx.strokeRect(Math.round(x0) + 0.5, Math.round(Y(bx.hi)) + 0.5, Math.round(x1 - x0), Math.round(Y(bx.lo) - Y(bx.hi))); ctx.setLineDash([]);
         ctx.font = "600 10px " + MONO; ctx.fillStyle = hexA(C.mes, 0.95); ctx.textBaseline = "bottom";
         const words = [];
-        if (S.tg.amd) words.push("Accumulation");
+        if (S.tg.amd) words.push("A · Accumulation");
         if (S.tg.wyck) words.push(bx.before < 0 ? "W: accum. range" : bx.before > 0 ? "W: distrib. range" : "W: range");
         ctx.fillText(words.join(" · "), Math.max(2, x0 + 2), Y(bx.hi) - 2);
+        // M: the fake push past the range (colored by the way it moved), D: the move the other way after it
+        const m = bx.manip;
+        if (m && m.t1 >= t0) {
+          const mc = m.dir > 0 ? C.sell : C.buy, mx0 = X(m.t0) - slotW / 2, mx1 = X(m.t1) - slotW / 2;
+          ctx.fillStyle = hexA(mc, 0.16); ctx.fillRect(mx0, Y(m.hi), mx1 - mx0, Y(m.lo) - Y(m.hi));
+          ctx.strokeStyle = hexA(mc, 0.7); ctx.strokeRect(Math.round(mx0) + 0.5, Math.round(Y(m.hi)) + 0.5, Math.round(mx1 - mx0), Math.round(Y(m.lo) - Y(m.hi)));
+          const ml = [S.tg.amd ? "M" : null, S.tg.wyck ? (m.dir > 0 ? "Spring" : "UT") : null].filter(Boolean).join("·");
+          ctx.font = "700 11px " + MONO; ctx.fillStyle = mc; ctx.textAlign = "center"; ctx.textBaseline = m.dir > 0 ? "top" : "bottom";
+          ctx.fillText(ml, (mx0 + mx1) / 2, m.dir > 0 ? Y(m.lo) + 3 : Y(m.hi) - 3); ctx.textAlign = "left";
+        }
+        const z = bx.dz;
+        if (z && z.t1 >= t0) {
+          const dc = z.dir > 0 ? C.buy : C.sell, dx0 = X(z.t0) - slotW / 2, dx1 = X(z.t1) - slotW / 2, yA = Y(z.from), yB = Y(z.x);
+          ctx.fillStyle = hexA(dc, 0.13); ctx.fillRect(dx0, Math.min(yA, yB), dx1 - dx0, Math.abs(yB - yA));
+          ctx.strokeStyle = hexA(dc, 0.55); ctx.setLineDash([3, 3]); ctx.strokeRect(Math.round(dx0) + 0.5, Math.round(Math.min(yA, yB)) + 0.5, Math.round(dx1 - dx0), Math.round(Math.abs(yB - yA))); ctx.setLineDash([]);
+          // arrow from the top of the fake move to the end of the leg
+          const ax0 = dx0 + 6, ax1 = dx1 - 6, ay0 = yA + (z.dir > 0 ? -6 : 6), ay1 = yB + (z.dir > 0 ? 6 : -6);
+          if (ax1 > ax0) {
+            const ang = Math.atan2(ay1 - ay0, ax1 - ax0);
+            ctx.strokeStyle = dc; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1);
+            ctx.moveTo(ax1, ay1); ctx.lineTo(ax1 - 8 * Math.cos(ang - 0.45), ay1 - 8 * Math.sin(ang - 0.45));
+            ctx.moveTo(ax1, ay1); ctx.lineTo(ax1 - 8 * Math.cos(ang + 0.45), ay1 - 8 * Math.sin(ang + 0.45)); ctx.stroke(); ctx.lineWidth = 1;
+          }
+          const dl = [S.tg.amd ? "D" + (z.dir > 0 ? "↑" : "↓") : null, S.tg.wyck ? (z.dir > 0 ? "SOS" : "SOW") : null].filter(Boolean).join("·");
+          ctx.font = "700 11px " + MONO; ctx.fillStyle = dc; ctx.textBaseline = z.dir > 0 ? "bottom" : "top";
+          ctx.fillText(dl, dx1 - ctx.measureText(dl).width - 4, z.dir > 0 ? Math.min(yA, yB) - 3 : Math.min(yA, yB) + 3);
+        }
       }
     }
     // candles
@@ -2435,9 +2534,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
         if (e.t < t0 || e.t > right.t) continue;
         const x = X(e.t), col = e.dir > 0 ? C.buy : C.sell;
         let txt = null, yP = null;
-        if (e.kind === "MANIP") { txt = [S.tg.amd ? "M" : null, S.tg.wyck ? (e.dir > 0 ? "Spring" : "UT") : null].filter(Boolean).join("·"); yP = e.x; }
-        else if (e.kind === "DIST") { txt = [S.tg.amd ? "D" + (e.dir > 0 ? "↑" : "↓") : null, S.tg.wyck ? (e.dir > 0 ? "SOS" : "SOW") : null].filter(Boolean).join("·"); yP = e.dir > 0 ? Math.max(e.c, e.p) : Math.min(e.c, e.p); }
-        else if (e.kind === "SWEEP" && S.tg.amd) {
+        if (e.kind === "SWEEP" && S.tg.amd) {
           ctx.strokeStyle = col; ctx.lineWidth = 1.5; const y = Y(e.x) + (e.dir > 0 ? 4 : -4);
           ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke();
           continue;
@@ -2456,13 +2553,15 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
       const off = L.p > hi ? 1 : L.p < lo ? -1 : 0;
       if (!off) {
         const y = Math.round(Y(L.p)) + 0.5;
-        ctx.strokeStyle = L.col; ctx.lineWidth = L.vw ? 1 : 1; ctx.setLineDash(L.vw ? [1, 3] : [7, 4]);
+        ctx.strokeStyle = L.col; ctx.lineWidth = 1; ctx.setLineDash(L.vw || L.dot ? [1, 3] : [7, 4]);
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke(); ctx.setLineDash([]);
         labels.push({ y, text: L.id + " " + fP(L.p), col: L.col });
       } else labels.push({ y: off > 0 ? top + 4 : top + plotH - 4, text: L.id + " " + fP(L.p) + (off > 0 ? " ↑" : " ↓"), col: hexA(C.muted, 0.9), edge: true });
     }
     labels.sort((a, b) => a.y - b.y);
     for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+    // labels pushed past the bottom stack upward instead, so none drop off the chart
+    for (let i = labels.length - 1, lim = top + plotH - 4; i >= 0; i--) { if (labels[i].y > lim) labels[i].y = lim; lim = labels[i].y - 13; }
     ctx.font = "500 10px " + MONO; ctx.textBaseline = "middle"; ctx.textAlign = "right";
     for (const l of labels) {
       const tw = ctx.measureText(l.text).width + 8;
@@ -2497,9 +2596,9 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     BOS: (e) => "Break of structure " + (e.dir > 0 ? "up" : "down") + ": the candle closed " + fP(e.c) + (e.dir > 0 ? ", above the " : ", below the ") + e.ref + " at " + fP(e.p) + " (" + tHM(e.from) + ")",
     CHoCH: (e) => "Change of character " + (e.dir > 0 ? "up" : "down") + ": first close " + (e.dir > 0 ? "above the " : "below the ") + e.ref + " at " + fP(e.p) + " against the last break",
     SWEEP: (e) => "Liquidity sweep: wicked " + (e.dir > 0 ? "below the " : "above the ") + e.ref + " at " + fP(e.p) + " to " + fP(e.x) + ", closed back",
-    MANIP: (e) => (S.tg.wyck ? (e.dir > 0 ? "Spring / manipulation" : "Upthrust / manipulation") : "Manipulation") + ": wicked past the range " + (e.dir > 0 ? "low " : "high ") + fP(e.p) + " to " + fP(e.x) + ", closed back inside",
-    DIST: (e) => (S.tg.wyck ? (e.dir > 0 ? "SOS / distribution" : "SOW / distribution") : "Distribution") + ": closed " + (e.dir > 0 ? "above" : "below") + " the range after the sweep (expansion)",
-    BREAK: (e) => "Range break " + (e.dir > 0 ? "up" : "down") + " with no sweep first",
+    MANIP: (e) => (S.tg.wyck ? (e.dir > 0 ? "Spring / manipulation" : "Upthrust / manipulation") : "Manipulation") + ": pushed past the range " + (e.dir > 0 ? "low " : "high ") + fP(e.p) + " to " + fP(e.x) + ", came back inside",
+    DIST: (e) => (S.tg.wyck ? (e.dir > 0 ? "SOS / distribution" : "SOW / distribution") : "Distribution") + ": closed " + (e.dir > 0 ? "above" : "below") + " mid-range " + fP(e.p) + " after the fake move (expansion)",
+    BREAK: (e) => "Range break " + (e.dir > 0 ? "up" : "down") + ": held outside for " + (EXC_MAX + 1) + " candles, no fake move first",
   };
   function drawMsOv() {
     const { ctx, w, h } = prep($("msOv"));
@@ -3005,7 +3104,7 @@ table.ladder { width: 100%; border-collapse: collapse; font: 11.5px var(--mono);
     else { $("q-chg").textContent = ""; $("q-chg").className = ""; }
     $("q-mes").textContent = D.mes && isFinite(D.mes.price) ? S.tradeSym + " " + D.mes.price.toFixed(dec) : "";
     const vw = vwap();
-    if (vw) { setV("s-vwap", fP(vw), "am"); $("s-vwap2").textContent = (last != null ? (last >= vw ? "price above, " : "price below, ") + Math.abs(last - vw).toFixed(dec) + " pts · " : "") + (D.vwapSeeded ? D.vwapAnchor.label : "since page opened"); }
+    if (vw) { setV("s-vwap", fP(vw), "am"); $("s-vwap2").textContent = (last != null ? (last >= vw ? "price above, " : "price below, ") + Math.abs(last - vw).toFixed(dec) + " pts · " : "") + (D.vwapSeeded ? "from 18:00 ET" : "since page opened"); }
     else { setV("s-vwap", "–"); $("s-vwap2").textContent = "–"; }
     const bars = sortedBars(), cur = bars[bars.length - 1];
     if (cur) { setV("s-bd", fS(cur.d), cur.d > 0 ? "up" : cur.d < 0 ? "dn" : ""); $("s-bv").textContent = tHM(cur.t) + " bar · " + fN(cur.v) + " contracts"; }
