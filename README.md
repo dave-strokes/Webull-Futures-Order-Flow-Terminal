@@ -4,9 +4,11 @@ An order flow trading terminal for CME index futures, built as a single HTML pag
 
 **Read only.** The page can't place, change or cancel orders. It only calls Webull's market data tools and the read-only account tools (account list, positions, open orders, order history).
 
-> **Disclaimer:** this most likely still needs a lot of work. Nothing here is trading advice.
-
 Please see [LIMITATIONS.md](LIMITATIONS.md) for what it can't do as well as other important information.
+
+If you've found any problems or have any questions, I ask you to [please put them here](https://github.com/dave-strokes/Webull-Futures-Order-Flow-Terminal/issues).
+
+> **Disclaimer:** this most likely still needs a lot of work. Nothing here is trading advice.
 
 ## Do I need a subscription?
 
